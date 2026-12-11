@@ -11,122 +11,274 @@
 :root{--bg:#0f2a24;--paper:#fbf6ec;--ink:#1d2a26;--accent:#b3243b;--accent2:#e2bf62;--display:'DM Serif Display',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-body{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:hidden}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:0}
-.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 18px}
+#boom{position:fixed;inset:0;pointer-events:none;z-index:50}
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 16px}
+.app.enter>*{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+.app.enter>*:nth-child(2){animation-delay:.06s}.app.enter>*:nth-child(3){animation-delay:.12s}.app.enter>*:nth-child(4){animation-delay:.18s}.app.enter>*:nth-child(5){animation-delay:.24s}.app.enter>*:nth-child(n+6){animation-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.list .item{animation:up .45s both}.list .item:nth-child(2){animation-delay:.05s}.list .item:nth-child(3){animation-delay:.1s}.list .item:nth-child(4){animation-delay:.15s}.list .item:nth-child(5){animation-delay:.2s}
 button{font:inherit;color:inherit;cursor:pointer}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 12px;background:linear-gradient(var(--bg) 75%,transparent)}
-.top .t{font-family:var(--display);font-size:18px;letter-spacing:.01em}
-.pill{font:600 12px var(--sans);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap}
-.pill.clock{background:var(--accent);color:#fff}
-.title{min-height:88vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;padding:30px 0}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 10px;background:linear-gradient(var(--bg) 75%,transparent)}
+.top .t{font-family:var(--display);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pills{display:flex;gap:6px;align-items:center}
+.pill{font:600 12px var(--sans);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.pill.clock{background:var(--accent);color:#fff;position:relative}
+.pill.clock.urgent{animation:urg 1s infinite}
+@keyframes urg{50%{box-shadow:0 0 0 6px rgba(255,255,255,.15)}}
+.pill.bump{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.35)}}
+.mute{appearance:none;border:0;background:rgba(255,255,255,.1);border-radius:999px;width:30px;height:30px;font-size:14px}
+.plus{position:absolute;right:0;top:-4px;font:800 12px var(--sans);color:var(--accent2);animation:plus 1.3s forwards;pointer-events:none}
+@keyframes plus{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
+.title{min-height:88vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:12px;padding:22px 0}
 .kicker{font:600 11px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--accent2)}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,13vw,64px);line-height:.95}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(42px,12.5vw,62px);line-height:.95}
+h1 span{display:inline-block;animation:ch .7s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes ch{from{opacity:0;transform:translateY(24px) rotate(6deg)}to{opacity:1;transform:none}}
 .sub{font-family:var(--display);font-style:italic;font-size:20px;color:var(--accent2)}
-.meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.intro{font-size:15px;line-height:1.6;max-width:36ch;margin:6px auto 0;opacity:.92}
-.cta{appearance:none;border:0;background:var(--accent);color:#fff;font:700 14px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:16px 26px;border-radius:999px;margin:10px auto 0;min-width:220px}
-.cta.ghost{background:transparent;border:1.5px solid var(--paper);color:var(--paper)}
-.cta:disabled{opacity:.4}
-.paper{background:var(--paper);color:var(--ink);border-radius:20px;padding:20px 18px;margin-top:12px}
-.paper h2{font-family:var(--display);font-size:28px;line-height:1.05}
+.meta{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.lang{display:flex;gap:6px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px;margin:2px auto 0;max-width:340px;width:100%}
+.lang button{flex:1;appearance:none;border:0;background:none;color:var(--paper);border-radius:999px;padding:10px 6px;font:700 13px var(--sans);line-height:1.15}
+.lang button small{display:block;font-weight:500;font-size:10.5px;opacity:.7}
+.lang button.on{background:var(--paper);color:var(--ink)}
+.cta{appearance:none;border:0;background:var(--accent);color:#fff;font:700 14px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:16px 26px;border-radius:999px;margin:6px auto 0;min-width:230px;box-shadow:0 10px 30px -10px var(--accent);transition:transform .15s}
+.cta:active{transform:scale(.96)}
+.cta.ghost{background:transparent;border:1.5px solid var(--paper);color:var(--paper);box-shadow:none}
+.paper{background:var(--paper);color:var(--ink);border-radius:20px;padding:18px 16px;margin-top:12px;box-shadow:0 20px 40px -25px rgba(0,0,0,.6)}
+.paper h2{font-family:var(--display);font-size:27px;line-height:1.05}
 .paper .ru-name{font-family:var(--display);font-style:italic;color:var(--accent);font-size:16px;margin-top:2px}
-.txt{font-size:16px;line-height:1.6;margin-top:12px}
+.txt{font-size:16px;line-height:1.6;margin-top:10px}
 .ru{display:none;font-size:14px;line-height:1.5;margin-top:8px;padding:10px 12px;border-left:3px solid var(--accent2);background:rgba(0,0,0,.04);border-radius:0 10px 10px 0}
-.ru.on{display:block}
+.ru.on{display:block;animation:up .3s}
 .rub{appearance:none;border:1px solid currentColor;background:none;border-radius:8px;font:700 11px var(--sans);padding:3px 7px;margin-top:8px;opacity:.6}
 .g{border-bottom:2px dotted var(--accent);cursor:help;font-weight:600}
 .g.seen{border-bottom-style:solid}
-.tip{position:fixed;z-index:30;background:var(--ink);color:var(--paper);font:600 14px var(--sans);padding:8px 12px;border-radius:10px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:70vw}
+.tip{position:fixed;z-index:30;background:var(--ink);color:var(--paper);font:600 14px var(--sans);padding:8px 12px;border-radius:10px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:70vw;animation:up .2s}
+/* сцены */
+.scene{position:relative;border-radius:18px;overflow:hidden;margin-top:10px;box-shadow:0 18px 40px -20px rgba(0,0,0,.8);background:#000}
+.scene svg{display:block;width:100%;height:auto;animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.05) translate(-1%,-1%)}}
+.scene .cap{position:absolute;left:12px;bottom:10px;font:700 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none}
+.hs{position:absolute;transform:translate(-50%,-50%);appearance:none;border:0;background:none;width:44px;height:44px;display:grid;place-items:center}
+.hs i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:ping 1.8s infinite;display:grid;place-items:center;font:800 10px var(--sans);color:var(--ink);font-style:normal}
+.hs.done i{background:var(--accent2);animation:none;opacity:.8}
+.hs.lk i{background:var(--accent);color:#fff;font-size:9px}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}80%,100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+.title .scene{margin:0 -4px}
+svg .fl{animation:fl 2.6s infinite}
+@keyframes fl{0%,100%{opacity:1}44%{opacity:.8}48%{opacity:.35}52%{opacity:.9}}
+svg .gl{animation:gl 3s ease-in-out infinite}
+@keyframes gl{0%,100%{opacity:.3}50%{opacity:.85}}
+svg .tw{animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+svg .sw{transform-box:fill-box;transform-origin:50% 0;animation:sw 3.4s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+svg .st{transform-box:fill-box;animation:st 3s ease-out infinite}
+@keyframes st{0%{transform:translateY(0) scale(.8);opacity:0}30%{opacity:.7}100%{transform:translateY(-26px) scale(1.3);opacity:0}}
+svg .rn{animation:rn .45s linear infinite}
+@keyframes rn{from{transform:translateY(-24px)}to{transform:translateY(0)}}
+svg .dr{animation:dr 10s ease-in-out infinite alternate}
+@keyframes dr{to{transform:translateX(-34px)}}
+svg .fi{transform-box:fill-box;transform-origin:50% 100%;animation:fi .6s ease-in-out infinite alternate}
+@keyframes fi{to{transform:scaleY(1.18) skewX(4deg)}}
+svg .sn{animation:sn 6s linear infinite}
+@keyframes sn{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+svg .bl{transform-box:fill-box;transform-origin:center;animation:bl 4.5s infinite}
+@keyframes bl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+svg .br{transform-box:fill-box;transform-origin:50% 100%;animation:br 3.6s ease-in-out infinite}
+@keyframes br{50%{transform:translateY(1.5px)}}
+svg .fn{animation:fn 3.5s ease-out infinite}
+@keyframes fn{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(14px,-34px);opacity:0}}
+/* списки */
 .list{display:grid;gap:10px;margin-top:12px}
-.item{appearance:none;width:100%;text-align:left;border:0;background:var(--paper);color:var(--ink);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px}
-.item .ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font:700 18px var(--display)}
+.item{appearance:none;width:100%;text-align:left;border:0;background:var(--paper);color:var(--ink);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;transition:transform .15s}
+.item:active{transform:scale(.98)}
+.item .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:#fff;font:700 22px var(--display);overflow:hidden}
+.item .ic svg{width:100%;height:100%}
 .item .nm{font:700 17px var(--display)}
 .item .sm{font-size:13px;opacity:.7;margin-top:2px}
 .item.locked{opacity:.55}
-.item .badge{margin-left:auto;font:700 12px var(--sans);opacity:.6}
-.spots{display:grid;gap:8px;margin-top:16px}
-.spot{appearance:none;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:14px;padding:12px 14px;text-align:left;font:600 15px var(--sans);display:flex;justify-content:space-between;gap:8px}
+.item .badge{margin-left:auto;font:700 12px var(--sans);opacity:.6;white-space:nowrap}
+.spots{display:grid;gap:8px;margin-top:14px}
+.spot{appearance:none;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:14px;padding:12px 14px;text-align:left;font:600 15px var(--sans);display:flex;justify-content:space-between;gap:8px;transition:background .2s}
+.spot:active{background:rgba(0,0,0,.06)}
 .spot.done{opacity:.5}
-.found{margin-top:14px;padding:14px;border-radius:14px;background:rgba(0,0,0,.05)}
+.found{margin-top:14px;padding:14px;border-radius:14px;background:rgba(0,0,0,.05);animation:up .4s}
 .ev{display:inline-block;margin-top:10px;font:700 12px var(--sans);padding:6px 10px;border-radius:8px;background:var(--accent);color:#fff}
 .back{appearance:none;border:0;background:none;color:var(--paper);font:600 14px var(--sans);opacity:.8;padding:6px 0}
+.who{display:flex;gap:14px;align-items:center}
+.who .face{flex:none;width:96px;height:96px;border-radius:22px;overflow:hidden;background:var(--accent)}
 .chat{display:grid;gap:8px;margin-top:14px}
 .b{max-width:88%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.5}
 .b.q{justify-self:end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
 .b.a{background:rgba(0,0,0,.06);border-bottom-left-radius:4px}
+.b.new{animation:pop .4s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:none}}
+.dots{display:inline-flex;gap:4px;padding:4px 2px}
+.dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.4;animation:dt 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{50%{opacity:1;transform:translateY(-3px)}}
 .qs{display:grid;gap:8px;margin-top:14px}
 .nb h3{font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-top:18px}
-.nb li{list-style:none;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.08);font-size:15px}
+.nb li{list-style:none;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.08);font-size:15px;animation:up .4s both}
 .nb .w{display:flex;justify-content:space-between;gap:10px}
 .nav[hidden]{display:none}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
-.nav .in{display:flex;gap:6px;background:var(--paper);border-radius:999px;padding:5px;max-width:520px;width:100%}
-.nav button{flex:1;appearance:none;border:0;background:none;color:var(--ink);font:700 12px var(--sans);padding:11px 4px;border-radius:999px}
+.nav .in{display:flex;gap:6px;background:var(--paper);border-radius:999px;padding:5px;max-width:520px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.nav button{flex:1;appearance:none;border:0;background:none;color:var(--ink);font:700 12px var(--sans);padding:11px 4px;border-radius:999px;transition:background .25s,color .25s}
 .nav button.on{background:var(--ink);color:var(--paper)}
 .nav button.acc{background:var(--accent);color:#fff}
 .nav button.acc:disabled{opacity:.35}
-.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:14px}
-.modal .paper{width:100%;max-width:520px;margin-bottom:env(safe-area-inset-bottom)}
+.nav button.acc.ready{animation:urg 1.4s infinite}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:14px;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.modal .paper{width:100%;max-width:520px;margin-bottom:env(safe-area-inset-bottom);animation:sheet .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes sheet{from{transform:translateY(60px);opacity:0}}
+.modal .paper.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.lock{width:56px;height:64px;display:block;margin:0 auto 4px}
+.lock .sh{transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:70% 100%}
+.lock.open .sh{transform:translateY(-8px) rotate(-25deg)}
 .opt{appearance:none;width:100%;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:12px;padding:13px;font:700 16px var(--sans);margin-top:8px}
 .opt.bad{border-color:#b33;color:#b33}
+.opt.good{background:#3a7d44;border-color:#3a7d44;color:#fff}
 .hint{font-size:14px;margin-top:10px;color:#b33}
 .pick{display:grid;gap:8px;margin-top:12px}
-.pick label{display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;border:1.5px solid rgba(0,0,0,.15);font-size:15px}
-.pick input{width:20px;height:20px;accent-color:var(--accent)}
+.pick label{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(0,0,0,.15);font-size:15px}
+.pick label .mini{width:38px;height:38px;border-radius:10px;overflow:hidden;flex:none}
+.pick input{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;transition:.3s;z-index:40;background:var(--accent2);color:var(--ink);font:700 14px var(--sans);padding:10px 16px;border-radius:999px;pointer-events:none;text-align:center;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.stars{font-size:42px;letter-spacing:6px;color:var(--accent2)}
-.prog{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:4px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--accent2)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.evfly{position:fixed;z-index:45;left:50%;top:42%;width:250px;margin-left:-125px;background:var(--paper);color:var(--ink);border-radius:16px;padding:16px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.5);pointer-events:none;border:2px solid var(--accent2)}
+.evfly .k{font:800 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.evfly .tt{font:700 17px var(--display);margin-top:6px;line-height:1.2}
+.evfly .ico{font-size:34px}
+.stars{font-size:46px;letter-spacing:6px;color:var(--accent2)}
+.stars span{display:inline-block;animation:star .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes star{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="fx"></canvas>
+<canvas id="boom"></canvas>
 <div class="app" id="app"></div>
 <nav class="nav" id="nav" hidden><div class="in">
   <button data-go="places">Места</button><button data-go="people">Люди</button><button data-go="notes">Блокнот</button><button class="acc" data-go="accuse">Виновный</button>
 </div></nav>
 <div class="toast" id="toast"></div>
 <script>
-const D = {"id": "frostwood", "title": "Midnight at Frostwood", "subtitle": "Полночь в отеле «Фроствуд»", "kicker": "New Year's Eve · Case 31/12", "level": "English A2", "length": "≈ 25 минут", "clock": {"start": "23:00", "spot": 3, "ask": 1, "limit": 60}, "intro": {"en": "December 31, 11 p.m. {Snow|снег} is falling on the mountains. At the old Frostwood Hotel everybody is waiting for midnight. Mrs. Holly Winter, the {owner|владелица}, wants to put the Golden Star on the Christmas tree. The star is one hundred years old. But its box is empty! You have one hour. Find the star before the clock {strikes|бьёт} twelve.", "ru": "31 декабря, 23:00. В горах идёт снег. В старом отеле «Фроствуд» все ждут полуночи. Хозяйка, миссис Холли Уинтер, хочет повесить на ёлку Золотую звезду — ей сто лет. Но шкатулка пуста! У вас один час. Найдите звезду, пока часы не пробили двенадцать."}, "places": [{"id": "lobby", "name": "Lobby & Tree", "ru": "Холл и ёлка", "icon": "🎄", "desc": "A big warm hall. A tall Christmas {tree|ёлка} stands near the {fireplace|камин}. There are {presents|подарки} under the tree. On a small table there is an empty wooden box.", "descRu": "Большой тёплый холл. У камина стоит высокая ёлка, под ней подарки. На маленьком столике — пустая деревянная шкатулка.", "spots": [{"id": "box", "label": "Look at the empty box", "text": "The box is open. Inside there is red {velvet|бархат} — but no star. A small note on the lid says: «Open only at midnight». Someone opened it early.", "ru": "Шкатулка открыта. Внутри красный бархат — но звезды нет. На крышке записка: «Открывать только в полночь». Кто-то открыл её раньше."}, {"id": "flour", "label": "Check the presents", "text": "Behind the presents you find white {flour|мука} on the floor and small {footprints|следы}. They go to the Kitchen.", "ru": "За подарками на полу белая мука и маленькие следы. Они ведут на кухню.", "ev": {"id": "flour", "t": "Мучные следы у ёлки ведут на кухню"}}, {"id": "view", "label": "Look out of the window", "text": "Snow, snow, snow. In the garden you can see footprints in the fresh snow. They go from the back door to the old {shed|сарай}.", "ru": "Снег, снег, снег. В саду на свежем снегу видны следы. Они ведут от задней двери к старому сараю.", "ev": {"id": "steps", "t": "Следы в снегу ведут от задней двери к сараю"}}]}, {"id": "kitchen", "name": "The Kitchen", "ru": "Кухня", "icon": "🍪", "desc": "It smells of {gingerbread|имбирное печенье} and {cinnamon|корица}. Nick, the young chef, is singing. The kitchen is warm and busy.", "descRu": "Пахнет имбирным печеньем и корицей. Молодой повар Ник поёт. На кухне тепло и шумно.", "spots": [{"id": "cookies", "label": "Look at the cookies", "text": "A plate of star-shaped cookies with a note: «For the children — put under the tree!» So Nick was near the tree with flour on his shoes.", "ru": "Тарелка печенья в форме звёзд и записка: «Детям — положить под ёлку!» Значит, Ник подходил к ёлке с мукой на ботинках.", "ev": {"id": "cookies", "t": "Ник клал печенье под ёлку — мука от него"}}, {"id": "oven", "label": "Check the oven timer", "text": "The {oven|духовка} {timer|таймер} says: cookies in at 22:40, out at 23:00. Nick was in the kitchen all this time.", "ru": "Таймер духовки показывает: печенье поставили в 22:40, достали в 23:00. Всё это время Ник был на кухне.", "ev": {"id": "timer", "t": "Ник был на кухне с 22:40 до 23:00"}}]}, {"id": "office", "name": "Manager's Office", "ru": "Кабинет управляющего", "icon": "🗝", "desc": "This is Oscar's office. Oscar is Mrs. Winter's {nephew|племянник}. The room is tidy: papers, a phone on the desk and a pair of {boots|ботинки} by the door.", "descRu": "Кабинет Оскара, племянника миссис Уинтер. Всё аккуратно: бумаги, телефон на столе и ботинки у двери.", "spots": [{"id": "boots", "label": "Look at the boots", "text": "The boots are wet. There is fresh snow on them. Someone wore them outside a few minutes ago.", "ru": "Ботинки мокрые, на них свежий снег. Кто-то выходил в них на улицу несколько минут назад.", "ev": {"id": "boots", "t": "Мокрые ботинки со свежим снегом у Оскара"}}, {"id": "papers", "label": "Read the papers", "text": "Letters from a bank: «Mr. Oscar Winter, you must pay your {debt|долг} before January 1.»", "ru": "Письма из банка: «Мистер Оскар Уинтер, вы обязаны погасить долг до 1 января».", "ev": {"id": "debt", "t": "Банк требует, чтобы Оскар вернул долг до 1 января"}}, {"id": "phone", "label": "Read the message on the phone", "lock": {"q": "The phone is locked with a puzzle: «We ___ meet at the station at 00:30.»", "opts": ["will", "are", "was"], "a": 0, "hint": "Про будущее говорим will + глагол: we will meet."}, "text": "A message from «Mr. Black»: «I will pay 10,000 for the star. Meet me at the {station|станция} at 00:30. Come alone.»", "ru": "Сообщение от «мистера Блэка»: «Заплачу 10 000 за звезду. Встречаемся на станции в 00:30. Приходи один».", "ev": {"id": "message", "t": "Покупатель звезды ждёт Оскара на станции в 00:30"}}]}, {"id": "library", "name": "The Library", "ru": "Библиотека", "icon": "📚", "desc": "Old books, a soft chair and a {typewriter|печатная машинка}. Ms. Ivy Frost, a famous {writer|писательница}, stays in this room for the holidays.", "descRu": "Старые книги, мягкое кресло и печатная машинка. Здесь на праздники живёт известная писательница Айви Фрост.", "spots": [{"id": "notes", "label": "Read Ivy's notes", "text": "«Chapter 7. How to steal a star. The thief takes it at 23:00 and {hides|прячет} it in the snow…» Strange! But this is only a {novel|роман}… or not?", "ru": "«Глава 7. Как украсть звезду. Вор берёт её в 23:00 и прячет в снегу…» Странно! Но это всего лишь роман… или нет?", "ev": {"id": "novel", "t": "Заметки Айви: «Как украсть звезду»"}}, {"id": "cocoa", "label": "Look at the table", "text": "Ivy's {cocoa|какао} is still hot. The radio is on — the New Year concert started at 22:45. Ivy did not leave the room.", "ru": "Какао у Айви ещё горячее. Включено радио — новогодний концерт начался в 22:45. Айви не выходила из комнаты.", "ev": {"id": "radio", "t": "Айви слушала радиоконцерт в библиотеке"}}]}, {"id": "shed", "name": "The Garden Shed", "ru": "Сарай в саду", "icon": "⛄", "needs": ["steps"], "lockMsg": "Сначала посмотрите в окно холла", "desc": "It is cold and dark. There are {skis|лыжи}, a {sled|санки} and old boxes. Your torch shows something red under the sled.", "descRu": "Холодно и темно. Лыжи, санки, старые коробки. Фонарик выхватывает что-то красное под санками.", "spots": [{"id": "scarf", "label": "Look under the sled", "lock": {"q": "The sled is heavy. To move it, finish the sentence: «Someone ___ the star here an hour ago.»", "opts": ["hide", "hid", "hiding"], "a": 1, "hint": "Час назад — прошедшее время. Hide → hid."}, "text": "It is a red {scarf|шарф} with the letters «O.W.». Inside the scarf — the Golden Star! It {shines|сияет} in the dark.", "ru": "Это красный шарф с буквами «O.W.». А внутри шарфа — Золотая звезда! Она сияет в темноте.", "ev": {"id": "star", "t": "Звезда в красном шарфе с буквами «O.W.»"}}]}], "people": [{"id": "oscar", "name": "Oscar Winter", "role": "Управляющий, племянник хозяйки", "intro": "A tall man in a smart suit. He smiles too much.", "introRu": "Высокий мужчина в дорогом костюме. Слишком много улыбается.", "qs": [{"k": "1", "q": "Where were you at 23:00?", "a": "In my office. I worked on the hotel papers. I never went outside tonight — it is too cold!", "ru": "У себя в кабинете, разбирал бумаги отеля. Сегодня я вообще не выходил на улицу — слишком холодно!"}, {"k": "2", "q": "Why are your boots wet?", "needs": ["boots"], "a": "My boots? Er… the snow came in through the door. Yes, that's it.", "ru": "Мои ботинки? Э-э… снег намело через дверь. Да, точно."}, {"k": "3", "q": "Who is Mr. Black?", "needs": ["message"], "a": "Mr. Black? I don't know any Mr. Black. Maybe it's a {mistake|ошибка}.", "ru": "Мистер Блэк? Не знаю никакого мистера Блэка. Наверное, это ошибка."}, {"k": "4", "q": "We found the star in a scarf with the letters O.W.", "needs": ["star"], "a": "…All right. I needed money. The bank wants it before tomorrow. I am so sorry, Aunt Holly.", "ru": "…Ладно. Мне нужны были деньги. Банк требует их до завтра. Прости меня, тётя Холли."}]}, {"id": "nick", "name": "Nick", "role": "Повар", "intro": "A happy young man with flour on his {apron|фартук}.", "introRu": "Весёлый парень с мукой на фартуке.", "qs": [{"k": "1", "q": "What did you do at 23:00?", "a": "I {baked|испёк} star cookies for the children. Then I put them under the tree. Have one!", "ru": "Испёк печенье-звёздочки для детей и положил их под ёлку. Угощайтесь!"}, {"k": "2", "q": "Did you see anyone in the garden?", "a": "Yes! At about 23:10 I saw a tall man with a {torch|фонарик} near the shed. I think it was Oscar.", "ru": "Да! Около 23:10 я видел у сарая высокого мужчину с фонариком. По-моему, это был Оскар.", "ev": {"id": "witness", "t": "Ник видел высокого мужчину у сарая в 23:10"}}]}, {"id": "ivy", "name": "Ivy Frost", "role": "Писательница", "intro": "An elegant woman with a pen behind her ear.", "introRu": "Элегантная дама с ручкой за ухом.", "qs": [{"k": "1", "q": "Why do you write about stealing a star?", "needs": ["novel"], "a": "It's my new novel, darling! A mystery in a snowy hotel. Life gives me ideas.", "ru": "Это мой новый роман, дорогуша! Детектив в заснеженном отеле. Жизнь подкидывает идеи."}, {"k": "2", "q": "Where were you at 23:00?", "a": "Here, in the library. I listened to the concert on the radio and drank cocoa.", "ru": "Здесь, в библиотеке. Слушала концерт по радио и пила какао."}]}, {"id": "holly", "name": "Mrs. Holly Winter", "role": "Хозяйка отеля", "notSuspect": true, "intro": "A kind old lady. She is very sad tonight.", "introRu": "Добрая пожилая дама. Сегодня ей очень грустно.", "qs": [{"k": "1", "q": "Tell me about the star.", "a": "My grandfather made it in 1926. Every year at midnight we put it on the tree. It brings {luck|удача} to the hotel.", "ru": "Её сделал мой дед в 1926 году. Каждый год в полночь мы вешаем её на ёлку. Она приносит отелю удачу."}, {"k": "2", "q": "Who knew where the star was?", "a": "Only my family. Oscar knows that box very well.", "ru": "Только моя семья. Оскар прекрасно знает эту шкатулку."}]}], "accuse": {"who": "oscar", "pick": 3, "min": 6, "proof": ["steps", "boots", "debt", "message", "star", "witness"], "wrong": {"nick": "Мучные следы — от печенья для детей, а таймер показывает, что Ник был на кухне.", "ivy": "Заметки Айви — это сюжет романа, а горячее какао и радио говорят, что она не выходила из библиотеки."}}, "epilogue": {"en": "At one minute to midnight the Golden Star is back on the tree. Oscar says sorry, and Mrs. Winter helps him with his debt. «Family is more important than gold,» she says. The clock strikes twelve. Happy New Year, detective!", "ru": "За минуту до полуночи Золотая звезда снова на ёлке. Оскар просит прощения, а миссис Уинтер помогает ему с долгом. «Семья важнее золота», — говорит она. Часы бьют двенадцать. С Новым годом, детектив!"}, "ctaText": "Ещё дела и уроки"};
+const D = {"id": "frostwood", "title": "Midnight at Frostwood", "subtitle": "Полночь в отеле «Фроствуд»", "kicker": "New Year's Eve · Case 31/12", "level": "English A2", "length": "≈ 25 минут", "clock": {"start": "23:00", "spot": 3, "ask": 1, "limit": 60}, "intro": {"en": "December 31, 11 p.m. {Snow|снег} is falling on the mountains. At the old Frostwood Hotel everybody is waiting for midnight. Mrs. Holly Winter, the {owner|владелица}, wants to put the Golden Star on the Christmas tree. The star is one hundred years old. But its box is empty! You have one hour. Find the star before the clock {strikes|бьёт} twelve.", "ru": "31 декабря, 23:00. В горах идёт снег. В старом отеле «Фроствуд» все ждут полуночи. Хозяйка, миссис Холли Уинтер, хочет повесить на ёлку Золотую звезду — ей сто лет. Но шкатулка пуста! У вас один час. Найдите звезду, пока часы не пробили двенадцать."}, "places": [{"id": "lobby", "name": "Lobby & Tree", "ru": "Холл и ёлка", "icon": "🎄", "desc": "A big warm hall. A tall Christmas {tree|ёлка} stands near the {fireplace|камин}. There are {presents|подарки} under the tree. On a small table there is an empty wooden box.", "descRu": "Большой тёплый холл. У камина стоит высокая ёлка, под ней подарки. На маленьком столике — пустая деревянная шкатулка.", "spots": [{"id": "box", "label": "Look at the empty box", "text": "The box is open. Inside there is red {velvet|бархат} — but no star. A small note on the lid says: «Open only at midnight». Someone opened it early.", "ru": "Шкатулка открыта. Внутри красный бархат — но звезды нет. На крышке записка: «Открывать только в полночь». Кто-то открыл её раньше.", "xy": [80, 62], "labelRu": "Осмотреть пустую шкатулку"}, {"id": "flour", "label": "Check the presents", "text": "Behind the presents you find white {flour|мука} on the floor and small {footprints|следы}. They go to the Kitchen.", "ru": "За подарками на полу белая мука и маленькие следы. Они ведут на кухню.", "ev": {"id": "flour", "t": "Мучные следы у ёлки ведут на кухню"}, "xy": [18, 86], "labelRu": "Проверить подарки"}, {"id": "view", "label": "Look out of the window", "text": "Snow, snow, snow. In the garden you can see footprints in the fresh snow. They go from the back door to the old {shed|сарай}.", "ru": "Снег, снег, снег. В саду на свежем снегу видны следы. Они ведут от задней двери к старому сараю.", "ev": {"id": "steps", "t": "Следы в снегу ведут от задней двери к сараю"}, "xy": [88, 30], "labelRu": "Выглянуть в окно"}]}, {"id": "kitchen", "name": "The Kitchen", "ru": "Кухня", "icon": "🍪", "desc": "It smells of {gingerbread|имбирное печенье} and {cinnamon|корица}. Nick, the young chef, is singing. The kitchen is warm and busy.", "descRu": "Пахнет имбирным печеньем и корицей. Молодой повар Ник поёт. На кухне тепло и шумно.", "spots": [{"id": "cookies", "label": "Look at the cookies", "text": "A plate of star-shaped cookies with a note: «For the children — put under the tree!» So Nick was near the tree with flour on his shoes.", "ru": "Тарелка печенья в форме звёзд и записка: «Детям — положить под ёлку!» Значит, Ник подходил к ёлке с мукой на ботинках.", "ev": {"id": "cookies", "t": "Ник клал печенье под ёлку — мука от него"}, "xy": [30, 46], "labelRu": "Посмотреть на печенье"}, {"id": "oven", "label": "Check the oven timer", "text": "The {oven|духовка} {timer|таймер} says: cookies in at 22:40, out at 23:00. Nick was in the kitchen all this time.", "ru": "Таймер духовки показывает: печенье поставили в 22:40, достали в 23:00. Всё это время Ник был на кухне.", "ev": {"id": "timer", "t": "Ник был на кухне с 22:40 до 23:00"}, "xy": [72, 46], "labelRu": "Проверить таймер духовки"}]}, {"id": "office", "name": "Manager's Office", "ru": "Кабинет управляющего", "icon": "🗝", "desc": "This is Oscar's office. Oscar is Mrs. Winter's {nephew|племянник}. The room is tidy: papers, a phone on the desk and a pair of {boots|ботинки} by the door.", "descRu": "Кабинет Оскара, племянника миссис Уинтер. Всё аккуратно: бумаги, телефон на столе и ботинки у двери.", "spots": [{"id": "boots", "label": "Look at the boots", "text": "The boots are wet. There is fresh snow on them. Someone wore them outside a few minutes ago.", "ru": "Ботинки мокрые, на них свежий снег. Кто-то выходил в них на улицу несколько минут назад.", "ev": {"id": "boots", "t": "Мокрые ботинки со свежим снегом у Оскара"}, "xy": [12, 88], "labelRu": "Осмотреть ботинки"}, {"id": "papers", "label": "Read the papers", "text": "Letters from a bank: «Mr. Oscar Winter, you must pay your {debt|долг} before January 1.»", "ru": "Письма из банка: «Мистер Оскар Уинтер, вы обязаны погасить долг до 1 января».", "ev": {"id": "debt", "t": "Банк требует, чтобы Оскар вернул долг до 1 января"}, "xy": [44, 46], "labelRu": "Прочитать бумаги"}, {"id": "phone", "label": "Read the message on the phone", "lock": {"q": "The phone is locked with a puzzle: «We ___ meet at the station at 00:30.»", "opts": ["will", "are", "was"], "a": 0, "hint": "Про будущее говорим will + глагол: we will meet.", "ru": {"q": "Телефон заблокирован. На чехле стикер: «Пароль — год, когда сделали звезду, задом наперёд».", "opts": ["6291", "1926", "2619"], "a": 0, "hint": "Спросите хозяйку отеля, когда сделали звезду. 1926 → читаем с конца."}}, "text": "A message from «Mr. Black»: «I will pay 10,000 for the star. Meet me at the {station|станция} at 00:30. Come alone.»", "ru": "Сообщение от «мистера Блэка»: «Заплачу 10 000 за звезду. Встречаемся на станции в 00:30. Приходи один».", "ev": {"id": "message", "t": "Покупатель звезды ждёт Оскара на станции в 00:30"}, "xy": [60, 48], "labelRu": "Прочитать сообщение в телефоне"}]}, {"id": "library", "name": "The Library", "ru": "Библиотека", "icon": "📚", "desc": "Old books, a soft chair and a {typewriter|печатная машинка}. Ms. Ivy Frost, a famous {writer|писательница}, stays in this room for the holidays.", "descRu": "Старые книги, мягкое кресло и печатная машинка. Здесь на праздники живёт известная писательница Айви Фрост.", "spots": [{"id": "notes", "label": "Read Ivy's notes", "text": "«Chapter 7. How to steal a star. The thief takes it at 23:00 and {hides|прячет} it in the snow…» Strange! But this is only a {novel|роман}… or not?", "ru": "«Глава 7. Как украсть звезду. Вор берёт её в 23:00 и прячет в снегу…» Странно! Но это всего лишь роман… или нет?", "ev": {"id": "novel", "t": "Заметки Айви: «Как украсть звезду»"}, "xy": [55, 70], "labelRu": "Прочитать заметки Айви"}, {"id": "cocoa", "label": "Look at the table", "text": "Ivy's {cocoa|какао} is still hot. The radio is on — the New Year concert started at 22:45. Ivy did not leave the room.", "ru": "Какао у Айви ещё горячее. Включено радио — новогодний концерт начался в 22:45. Айви не выходила из комнаты.", "ev": {"id": "radio", "t": "Айви слушала радиоконцерт в библиотеке"}, "xy": [89, 58], "labelRu": "Посмотреть на столик"}]}, {"id": "shed", "name": "The Garden Shed", "ru": "Сарай в саду", "icon": "⛄", "needs": ["steps"], "lockMsg": "Сначала посмотрите в окно холла", "desc": "It is cold and dark. There are {skis|лыжи}, a {sled|санки} and old boxes. Your torch shows something red under the sled.", "descRu": "Холодно и темно. Лыжи, санки, старые коробки. Фонарик выхватывает что-то красное под санками.", "spots": [{"id": "scarf", "label": "Look under the sled", "lock": {"q": "The sled is heavy. To move it, finish the sentence: «Someone ___ the star here an hour ago.»", "opts": ["hide", "hid", "hiding"], "a": 1, "hint": "Час назад — прошедшее время. Hide → hid.", "ru": {"q": "Санки примёрзли. На дощечке надпись: «Сдвинешь меня, если отгадаешь: зимой растёт вниз головой».", "opts": ["сосулька", "снеговик", "ёлка"], "a": 0, "hint": "Висит под крышей и тает весной."}}, "text": "It is a red {scarf|шарф} with the letters «O.W.». Inside the scarf — the Golden Star! It {shines|сияет} in the dark.", "ru": "Это красный шарф с буквами «O.W.». А внутри шарфа — Золотая звезда! Она сияет в темноте.", "ev": {"id": "star", "t": "Звезда в красном шарфе с буквами «O.W.»"}, "xy": [57, 88], "labelRu": "Заглянуть под санки"}]}], "people": [{"id": "oscar", "name": "Oscar Winter", "role": "Управляющий, племянник хозяйки", "intro": "A tall man in a smart suit. He smiles too much.", "introRu": "Высокий мужчина в дорогом костюме. Слишком много улыбается.", "qs": [{"k": "1", "q": "Where were you at 23:00?", "a": "In my office. I worked on the hotel papers. I never went outside tonight — it is too cold!", "ru": "У себя в кабинете, разбирал бумаги отеля. Сегодня я вообще не выходил на улицу — слишком холодно!", "qRu": "Где вы были в 23:00?"}, {"k": "2", "q": "Why are your boots wet?", "needs": ["boots"], "a": "My boots? Er… the snow came in through the door. Yes, that's it.", "ru": "Мои ботинки? Э-э… снег намело через дверь. Да, точно.", "qRu": "Почему у вас мокрые ботинки?"}, {"k": "3", "q": "Who is Mr. Black?", "needs": ["message"], "a": "Mr. Black? I don't know any Mr. Black. Maybe it's a {mistake|ошибка}.", "ru": "Мистер Блэк? Не знаю никакого мистера Блэка. Наверное, это ошибка.", "qRu": "Кто такой мистер Блэк?"}, {"k": "4", "q": "We found the star in a scarf with the letters O.W.", "needs": ["star"], "a": "…All right. I needed money. The bank wants it before tomorrow. I am so sorry, Aunt Holly.", "ru": "…Ладно. Мне нужны были деньги. Банк требует их до завтра. Прости меня, тётя Холли.", "qRu": "Мы нашли звезду в шарфе с буквами O.W."}], "look": {"skin": "#f0cfae", "hair": "#2b1d16", "style": "short", "top": "#1d2a40", "extra": ["tie"], "mood": "smug", "bg": "#b3243b"}}, {"id": "nick", "name": "Nick", "role": "Повар", "intro": "A happy young man with flour on his {apron|фартук}.", "introRu": "Весёлый парень с мукой на фартуке.", "qs": [{"k": "1", "q": "What did you do at 23:00?", "a": "I {baked|испёк} star cookies for the children. Then I put them under the tree. Have one!", "ru": "Испёк печенье-звёздочки для детей и положил их под ёлку. Угощайтесь!", "qRu": "Что вы делали в 23:00?"}, {"k": "2", "q": "Did you see anyone in the garden?", "a": "Yes! At about 23:10 I saw a tall man with a {torch|фонарик} near the shed. I think it was Oscar.", "ru": "Да! Около 23:10 я видел у сарая высокого мужчину с фонариком. По-моему, это был Оскар.", "ev": {"id": "witness", "t": "Ник видел высокого мужчину у сарая в 23:10"}, "qRu": "Вы видели кого-нибудь в саду?"}], "look": {"skin": "#e8c4a0", "hair": "#c97a3a", "style": "short", "top": "#ffffff", "extra": ["hat"], "bg": "#2f6f55"}}, {"id": "ivy", "name": "Ivy Frost", "role": "Писательница", "intro": "An elegant woman with a pen behind her ear.", "introRu": "Элегантная дама с ручкой за ухом.", "qs": [{"k": "1", "q": "Why do you write about stealing a star?", "needs": ["novel"], "a": "It's my new novel, darling! A mystery in a snowy hotel. Life gives me ideas.", "ru": "Это мой новый роман, дорогуша! Детектив в заснеженном отеле. Жизнь подкидывает идеи.", "qRu": "Почему вы пишете о краже звезды?"}, {"k": "2", "q": "Where were you at 23:00?", "a": "Here, in the library. I listened to the concert on the radio and drank cocoa.", "ru": "Здесь, в библиотеке. Слушала концерт по радио и пила какао.", "qRu": "Где вы были в 23:00?"}], "look": {"skin": "#f3d9c4", "hair": "#7a1f2b", "style": "wavy", "top": "#2b2b4a", "extra": ["pen", "glasses"], "bg": "#e2bf62"}}, {"id": "holly", "name": "Mrs. Holly Winter", "role": "Хозяйка отеля", "notSuspect": true, "intro": "A kind old lady. She is very sad tonight.", "introRu": "Добрая пожилая дама. Сегодня ей очень грустно.", "qs": [{"k": "1", "q": "Tell me about the star.", "a": "My grandfather made it in 1926. Every year at midnight we put it on the tree. It brings {luck|удача} to the hotel.", "ru": "Её сделал мой дед в 1926 году. Каждый год в полночь мы вешаем её на ёлку. Она приносит отелю удачу.", "qRu": "Расскажите о звезде."}, {"k": "2", "q": "Who knew where the star was?", "a": "Only my family. Oscar knows that box very well.", "ru": "Только моя семья. Оскар прекрасно знает эту шкатулку.", "qRu": "Кто знал, где хранится звезда?"}], "look": {"skin": "#f0d4bc", "hair": "#e6e6e6", "style": "bun", "top": "#7a1f2b", "extra": ["pearls"], "mood": "sad", "bg": "#3a6b5c"}}], "accuse": {"who": "oscar", "pick": 3, "min": 6, "proof": ["steps", "boots", "debt", "message", "star", "witness"], "wrong": {"nick": "Мучные следы — от печенья для детей, а таймер показывает, что Ник был на кухне.", "ivy": "Заметки Айви — это сюжет романа, а горячее какао и радио говорят, что она не выходила из библиотеки."}}, "epilogue": {"en": "At one minute to midnight the Golden Star is back on the tree. Oscar says sorry, and Mrs. Winter helps him with his debt. «Family is more important than gold,» she says. The clock strikes twelve. Happy New Year, detective!", "ru": "За минуту до полуночи Золотая звезда снова на ёлке. Оскар просит прощения, а миссис Уинтер помогает ему с долгом. «Семья важнее золота», — говорит она. Часы бьют двенадцать. С Новым годом, детектив!"}, "ctaText": "Ещё дела и уроки", "kickerRu": "Канун Нового года · Дело 31/12", "art": {"title": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"220\" fill=\"#0f2a24\"/>\n<circle cx=\"320\" cy=\"44\" r=\"22\" fill=\"#f3efd8\" class=\"gl\"/>\n<path d=\"M0 170 Q100 130 200 150 Q300 170 400 140 L400 220 L0 220Z\" fill=\"#e8eef0\"/>\n<path d=\"M40 118 l-14 30 h28z M40 132 l-17 32 h34z\" fill=\"#163d33\"/><path d=\"M366 104 l-14 30 h28z M366 118 l-17 32 h34z\" fill=\"#163d33\"/><path d=\"M330 122 l-14 30 h28z M330 136 l-17 32 h34z\" fill=\"#163d33\"/>\n<rect x=\"130\" y=\"86\" width=\"140\" height=\"70\" fill=\"#5b3a2c\"/><path d=\"M118 90 L200 42 L282 90Z\" fill=\"#3a2219\"/><path d=\"M118 90 L200 42 L282 90\" fill=\"none\" stroke=\"#fff\" stroke-width=\"4\"/>\n<rect x=\"190\" y=\"20\" width=\"20\" height=\"40\" fill=\"#4a2c20\"/><circle cx=\"200\" cy=\"40\" r=\"8\" fill=\"#fbf6ec\"/><path d=\"M200 40 V34 M200 40 H205\" stroke=\"#222\" stroke-width=\"1.6\"/>\n<rect x=\"146\" y=\"100\" width=\"16\" height=\"18\" rx=\"2\" fill=\"#ffcf6e\" class=\"fl\" style=\"animation-delay:1.1s\"/><rect x=\"174\" y=\"100\" width=\"16\" height=\"18\" rx=\"2\" fill=\"#ffcf6e\" class=\"fl\" style=\"animation-delay:0.3s\"/><rect x=\"226\" y=\"100\" width=\"16\" height=\"18\" rx=\"2\" fill=\"#ffcf6e\" class=\"fl\" style=\"animation-delay:0.4s\"/><rect x=\"254\" y=\"100\" width=\"16\" height=\"18\" rx=\"2\" fill=\"#ffcf6e\" class=\"fl\" style=\"animation-delay:2.0s\"/><rect x=\"146\" y=\"128\" width=\"16\" height=\"18\" rx=\"2\" fill=\"#ffcf6e\" class=\"fl\" style=\"animation-delay:0.3s\"/><rect x=\"254\" y=\"128\" width=\"16\" height=\"18\" rx=\"2\" fill=\"#ffcf6e\" class=\"fl\" style=\"animation-delay:1.1s\"/>\n<rect x=\"190\" y=\"124\" width=\"20\" height=\"32\" rx=\"8\" fill=\"#ffcf6e\"/><path d=\"M190 156 L176 176 L224 176 L210 156Z\" fill=\"#ffcf6e\" opacity=\".3\" class=\"gl\"/>\n<path d=\"M126 92 Q200 80 274 92\" stroke=\"#b3243b\" stroke-width=\"2\" fill=\"none\"/>\n<circle cx=\"140\" cy=\"94\" r=\"2.6\" fill=\"#b3243b\" class=\"tw\" style=\"animation-delay:0.00s\"/><circle cx=\"160\" cy=\"90\" r=\"2.6\" fill=\"#e2bf62\" class=\"tw\" style=\"animation-delay:0.27s\"/><circle cx=\"180\" cy=\"87\" r=\"2.6\" fill=\"#7ed3a5\" class=\"tw\" style=\"animation-delay:0.54s\"/><circle cx=\"200\" cy=\"86\" r=\"2.6\" fill=\"#b3243b\" class=\"tw\" style=\"animation-delay:0.81s\"/><circle cx=\"220\" cy=\"87\" r=\"2.6\" fill=\"#e2bf62\" class=\"tw\" style=\"animation-delay:1.08s\"/><circle cx=\"240\" cy=\"90\" r=\"2.6\" fill=\"#7ed3a5\" class=\"tw\" style=\"animation-delay:1.35s\"/><circle cx=\"260\" cy=\"94\" r=\"2.6\" fill=\"#b3243b\" class=\"tw\" style=\"animation-delay:0.02s\"/>\n<g clip-path=\"url(#s00)\"><clipPath id=\"s00\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\"/></clipPath><g class=\"sn\"><circle cx=\"338\" cy=\"157\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"104\" cy=\"93\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"314\" cy=\"39\" r=\"1.7\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"233\" cy=\"196\" r=\"1.7\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"113\" cy=\"157\" r=\"1.9\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"100\" cy=\"197\" r=\"2.4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"324\" cy=\"195\" r=\"1.4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"292\" cy=\"194\" r=\"2.0\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"189\" cy=\"-14\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"244\" cy=\"197\" r=\"2.4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"191\" cy=\"185\" r=\"1.4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"322\" cy=\"103\" r=\"1.0\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"288\" cy=\"64\" r=\"2.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"267\" cy=\"-40\" r=\"1.7\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"347\" cy=\"23\" r=\"1.5\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"348\" cy=\"10\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"95\" cy=\"212\" r=\"2.1\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"179\" cy=\"-19\" r=\"1.4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"203\" cy=\"203\" r=\"1.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"221\" cy=\"144\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"326\" cy=\"100\" r=\"2.3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"241\" cy=\"113\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"239\" cy=\"60\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"116\" cy=\"9\" r=\"1.3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"245\" cy=\"131\" r=\"1.7\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"36\" cy=\"157\" r=\"2.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"369\" cy=\"179\" r=\"2.3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"369\" cy=\"101\" r=\"1.5\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"282\" cy=\"32\" r=\"2.1\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"340\" cy=\"193\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"380\" cy=\"111\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"264\" cy=\"219\" r=\"2.3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"317\" cy=\"-19\" r=\"1.9\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"195\" cy=\"124\" r=\"2.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"97\" cy=\"150\" r=\"1.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"88\" cy=\"167\" r=\"1.5\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"326\" cy=\"-14\" r=\"1.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"279\" cy=\"-28\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"364\" cy=\"99\" r=\"2.0\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"11\" cy=\"125\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/></g></g></svg>", "lobby": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"220\" fill=\"#2a1d1a\"/>\n<rect width=\"400\" height=\"170\" fill=\"#3a2a26\"/><rect y=\"170\" width=\"400\" height=\"50\" fill=\"#5b3a2c\"/>\n<path d=\"M70 26 L28 158 L112 158Z\" fill=\"#1f5a45\"/><path d=\"M70 26 L40 110 L100 110Z\" fill=\"#267055\"/><rect x=\"64\" y=\"158\" width=\"12\" height=\"14\" fill=\"#5b3a2c\"/>\n<path d=\"M70 14 l3 7 h7 l-6 4 l3 7 l-7 -4 l-7 4 l3 -7 l-6 -4 h7z\" fill=\"none\" stroke=\"#e2bf62\" stroke-width=\"1.2\" stroke-dasharray=\"2 2\" class=\"tw\"/>\n<circle cx=\"70\" cy=\"70\" r=\"2.6\" fill=\"#b3243b\" class=\"tw\" style=\"animation-delay:0.00s\"/><circle cx=\"84\" cy=\"64\" r=\"2.6\" fill=\"#e2bf62\" class=\"tw\" style=\"animation-delay:0.27s\"/><circle cx=\"62\" cy=\"88\" r=\"2.6\" fill=\"#7ed3e5\" class=\"tw\" style=\"animation-delay:0.54s\"/><circle cx=\"92\" cy=\"92\" r=\"2.6\" fill=\"#fff\" class=\"tw\" style=\"animation-delay:0.81s\"/><circle cx=\"76\" cy=\"108\" r=\"2.6\" fill=\"#b3243b\" class=\"tw\" style=\"animation-delay:1.08s\"/><circle cx=\"56\" cy=\"116\" r=\"2.6\" fill=\"#e2bf62\" class=\"tw\" style=\"animation-delay:1.35s\"/><circle cx=\"98\" cy=\"118\" r=\"2.6\" fill=\"#7ed3e5\" class=\"tw\" style=\"animation-delay:0.02s\"/><circle cx=\"66\" cy=\"134\" r=\"2.6\" fill=\"#fff\" class=\"tw\" style=\"animation-delay:0.29s\"/><circle cx=\"88\" cy=\"138\" r=\"2.6\" fill=\"#b3243b\" class=\"tw\" style=\"animation-delay:0.56s\"/><circle cx=\"50\" cy=\"142\" r=\"2.6\" fill=\"#e2bf62\" class=\"tw\" style=\"animation-delay:0.83s\"/><circle cx=\"104\" cy=\"144\" r=\"2.6\" fill=\"#7ed3e5\" class=\"tw\" style=\"animation-delay:1.10s\"/><circle cx=\"78\" cy=\"156\" r=\"2.6\" fill=\"#fff\" class=\"tw\" style=\"animation-delay:1.37s\"/>\n<rect x=\"30\" y=\"168\" width=\"22\" height=\"18\" fill=\"#b3243b\"/><rect x=\"40\" y=\"168\" width=\"3\" height=\"18\" fill=\"#e2bf62\"/><rect x=\"88\" y=\"172\" width=\"26\" height=\"16\" fill=\"#2f6fb3\"/><rect x=\"99\" y=\"172\" width=\"3\" height=\"16\" fill=\"#fff\"/>\n<path d=\"M56 194 h4 m6 4 h4 m6 -2 h4 m6 4 h4\" stroke=\"#fff\" stroke-width=\"3\" opacity=\".7\"/>\n<rect x=\"160\" y=\"80\" width=\"110\" height=\"96\" fill=\"#6f4a39\"/><rect x=\"152\" y=\"72\" width=\"126\" height=\"10\" fill=\"#7d5544\"/><rect x=\"178\" y=\"110\" width=\"74\" height=\"66\" fill=\"#1a0d08\"/>\n<g><path class=\"fi\" d=\"M196 176 Q190 150 206 130 Q204 150 214 156 Q218 140 226 136 Q236 156 232 176Z\" fill=\"#f08a2a\"/><path class=\"fi\" style=\"animation-delay:.3s\" d=\"M204 176 Q202 160 212 150 Q214 162 220 164 Q226 158 228 176Z\" fill=\"#ffd26a\"/></g>\n<circle cx=\"215\" cy=\"160\" r=\"50\" fill=\"#ffae4a\" opacity=\".12\" class=\"gl\"/>\n<rect x=\"290\" y=\"150\" width=\"60\" height=\"6\" fill=\"#7d5544\"/><rect x=\"296\" y=\"156\" width=\"4\" height=\"30\" fill=\"#5b3a2c\"/><rect x=\"340\" y=\"156\" width=\"4\" height=\"30\" fill=\"#5b3a2c\"/>\n<rect x=\"302\" y=\"134\" width=\"32\" height=\"16\" fill=\"#8a5a3a\"/><path d=\"M302 134 l6 -12 h32 l-6 12z\" fill=\"#9b6a48\"/><rect x=\"306\" y=\"138\" width=\"24\" height=\"8\" fill=\"#b3243b\"/>\n<rect x=\"320\" y=\"24\" width=\"66\" height=\"84\" fill=\"#123\"/><g clip-path=\"url(#s32024)\"><clipPath id=\"s32024\"><rect x=\"320\" y=\"24\" width=\"66\" height=\"84\"/></clipPath><g class=\"sn\"><circle cx=\"386\" cy=\"72\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"361\" cy=\"84\" r=\"1.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"382\" cy=\"10\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"324\" cy=\"28\" r=\"2.0\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"322\" cy=\"89\" r=\"1.7\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"344\" cy=\"10\" r=\"1.0\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"371\" cy=\"96\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"337\" cy=\"44\" r=\"2.4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"371\" cy=\"94\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"369\" cy=\"69\" r=\"1.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"373\" cy=\"96\" r=\"2.3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"374\" cy=\"-15\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/></g></g><rect x=\"351\" y=\"24\" width=\"4\" height=\"84\" fill=\"#6f4a39\"/><rect x=\"316\" y=\"20\" width=\"74\" height=\"6\" fill=\"#6f4a39\"/></svg>", "kitchen": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"220\" fill=\"#e7dcc6\"/>\n<rect width=\"400\" height=\"150\" fill=\"#e7dcc6\"/><rect y=\"150\" width=\"400\" height=\"70\" fill=\"#8a6a50\"/>\n<rect x=\"0\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/><rect x=\"40\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/><rect x=\"80\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/><rect x=\"120\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/><rect x=\"160\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/><rect x=\"200\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/><rect x=\"240\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/><rect x=\"280\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/><rect x=\"320\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/><rect x=\"360\" y=\"150\" width=\"20\" height=\"70\" fill=\"#7a5c44\"/>\n<rect x=\"0\" y=\"106\" width=\"400\" height=\"12\" fill=\"#c7b79c\"/><rect x=\"0\" y=\"118\" width=\"400\" height=\"40\" fill=\"#b6a385\"/>\n<g class=\"sw\" style=\"animation-delay:0s\"><line x1=\"60\" y1=\"0\" x2=\"60\" y2=\"26\" stroke=\"#555\"/><circle cx=\"60\" cy=\"40\" r=\"14\" fill=\"#5a5f66\"/><rect x=\"58\" y=\"52\" width=\"4\" height=\"18\" fill=\"#5a5f66\"/></g><g class=\"sw\" style=\"animation-delay:0.5s\"><line x1=\"100\" y1=\"0\" x2=\"100\" y2=\"26\" stroke=\"#555\"/><circle cx=\"100\" cy=\"40\" r=\"14\" fill=\"#5a5f66\"/><rect x=\"98\" y=\"52\" width=\"4\" height=\"18\" fill=\"#5a5f66\"/></g><g class=\"sw\" style=\"animation-delay:1s\"><line x1=\"140\" y1=\"0\" x2=\"140\" y2=\"26\" stroke=\"#555\"/><circle cx=\"140\" cy=\"40\" r=\"14\" fill=\"#5a5f66\"/><rect x=\"138\" y=\"52\" width=\"4\" height=\"18\" fill=\"#5a5f66\"/></g>\n<rect x=\"230\" y=\"40\" width=\"120\" height=\"110\" rx=\"8\" fill=\"#3d4047\"/><rect x=\"246\" y=\"74\" width=\"88\" height=\"56\" rx=\"6\" fill=\"#ff9a3c\" class=\"gl\"/><rect x=\"246\" y=\"74\" width=\"88\" height=\"56\" rx=\"6\" fill=\"none\" stroke=\"#222\" stroke-width=\"4\"/>\n<rect x=\"250\" y=\"50\" width=\"40\" height=\"14\" rx=\"3\" fill=\"#111\"/><text x=\"270\" y=\"61\" font-size=\"10\" fill=\"#6f6\" text-anchor=\"middle\" font-family=\"monospace\" class=\"tw\">00:00</text>\n<path d=\"M66 96 l3 6 h7 l-5 4 l2 7 l-7 -4 l-7 4 l2 -7 l-5 -4 h7z\" fill=\"#c98a3c\"/><path d=\"M96 96 l3 6 h7 l-5 4 l2 7 l-7 -4 l-7 4 l2 -7 l-5 -4 h7z\" fill=\"#c98a3c\"/><path d=\"M126 96 l3 6 h7 l-5 4 l2 7 l-7 -4 l-7 4 l2 -7 l-5 -4 h7z\" fill=\"#c98a3c\"/><path d=\"M156 96 l3 6 h7 l-5 4 l2 7 l-7 -4 l-7 4 l2 -7 l-5 -4 h7z\" fill=\"#c98a3c\"/>\n<rect x=\"54\" y=\"112\" width=\"130\" height=\"6\" rx=\"3\" fill=\"#888\"/>\n<g><circle cx=\"80\" cy=\"88\" r=\"5\" fill=\"#fff\" opacity=\".55\" class=\"st\" style=\"animation-delay:0s\"/><circle cx=\"110\" cy=\"88\" r=\"5\" fill=\"#fff\" opacity=\".55\" class=\"st\" style=\"animation-delay:0.9s\"/><circle cx=\"140\" cy=\"88\" r=\"5\" fill=\"#fff\" opacity=\".55\" class=\"st\" style=\"animation-delay:1.8s\"/></g>\n<g class=\"br\"><circle cx=\"200\" cy=\"78\" r=\"11\" fill=\"#f0c9a0\"/><path d=\"M188 66 Q200 50 212 66 Z\" fill=\"#fff\"/><rect x=\"186\" y=\"56\" width=\"28\" height=\"12\" rx=\"4\" fill=\"#fff\"/><path d=\"M184 150 Q186 92 200 90 Q214 92 216 150Z\" fill=\"#fff\"/></g></svg>", "office": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"220\" fill=\"#0f2a24\"/>\n<rect width=\"400\" height=\"160\" fill=\"#2f3d38\"/><rect y=\"160\" width=\"400\" height=\"60\" fill=\"#4a3329\"/>\n<rect x=\"240\" y=\"20\" width=\"120\" height=\"90\" fill=\"#0c1a2a\"/><g clip-path=\"url(#s24020)\"><clipPath id=\"s24020\"><rect x=\"240\" y=\"20\" width=\"120\" height=\"90\"/></clipPath><g class=\"sn\"><circle cx=\"292\" cy=\"41\" r=\"1.9\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"242\" cy=\"32\" r=\"2.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"288\" cy=\"70\" r=\"2.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"280\" cy=\"38\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"328\" cy=\"104\" r=\"1.1\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"314\" cy=\"0\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"271\" cy=\"84\" r=\"1.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"275\" cy=\"106\" r=\"1.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"255\" cy=\"-17\" r=\"1.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"325\" cy=\"-12\" r=\"2.0\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"345\" cy=\"32\" r=\"2.3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"271\" cy=\"-9\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"241\" cy=\"22\" r=\"2.3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"281\" cy=\"-9\" r=\"1.5\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"290\" cy=\"68\" r=\"1.4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"291\" cy=\"42\" r=\"1.9\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"358\" cy=\"60\" r=\"1.1\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"264\" cy=\"26\" r=\"1.8\" fill=\"#fff\" opacity=\".85\"/></g></g><rect x=\"298\" y=\"20\" width=\"4\" height=\"90\" fill=\"#6f4a39\"/><rect x=\"234\" y=\"16\" width=\"132\" height=\"6\" fill=\"#6f4a39\"/>\n<rect x=\"110\" y=\"112\" width=\"220\" height=\"14\" fill=\"#6f4a39\"/><rect x=\"122\" y=\"126\" width=\"10\" height=\"70\" fill=\"#4a3329\"/><rect x=\"308\" y=\"126\" width=\"10\" height=\"70\" fill=\"#4a3329\"/>\n<rect x=\"150\" y=\"98\" width=\"40\" height=\"14\" fill=\"#fbf6ec\" transform=\"rotate(-4 170 105)\"/><rect x=\"156\" y=\"94\" width=\"40\" height=\"14\" fill=\"#fff\" transform=\"rotate(5 176 101)\"/><text x=\"176\" y=\"104\" font-size=\"6\" fill=\"#b3243b\" text-anchor=\"middle\" font-family=\"Georgia\" transform=\"rotate(5 176 101)\">BANK</text>\n<rect x=\"232\" y=\"92\" width=\"18\" height=\"30\" rx=\"3\" fill=\"#111\" transform=\"rotate(-70 241 107)\"/><rect x=\"226\" y=\"98\" width=\"30\" height=\"14\" rx=\"2\" fill=\"#6fb3ff\" class=\"gl\"/>\n<circle cx=\"241\" cy=\"96\" r=\"16\" fill=\"#6fb3ff\" opacity=\".18\" class=\"gl\"/>\n<rect x=\"20\" y=\"30\" width=\"56\" height=\"170\" fill=\"#3d2a22\"/><circle cx=\"66\" cy=\"118\" r=\"3\" fill=\"#e2bf62\"/>\n<path d=\"M32 184 h18 v10 h-22 q-4 0 -4 -4z M52 186 h18 v10 h-22 q-4 0 -4 -4z\" fill=\"#2b1d16\"/><path d=\"M30 182 h16 M50 184 h16\" stroke=\"#fff\" stroke-width=\"3\"/>\n<ellipse cx=\"50\" cy=\"202\" rx=\"26\" ry=\"4\" fill=\"#9fc6e8\" opacity=\".35\"/></svg>", "library": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"220\" fill=\"#2a1a18\"/>\n<rect width=\"400\" height=\"170\" fill=\"#3a2422\"/><rect y=\"170\" width=\"400\" height=\"50\" fill=\"#5b3a2c\"/>\n<rect x=\"14\" y=\"20\" width=\"8\" height=\"30\" fill=\"#8c2b2b\"/><rect x=\"23\" y=\"20\" width=\"8\" height=\"30\" fill=\"#2b5c8c\"/><rect x=\"32\" y=\"20\" width=\"8\" height=\"30\" fill=\"#3f6b4f\"/><rect x=\"41\" y=\"20\" width=\"8\" height=\"30\" fill=\"#c9a24a\"/><rect x=\"50\" y=\"20\" width=\"8\" height=\"30\" fill=\"#6b4b8c\"/><rect x=\"59\" y=\"20\" width=\"8\" height=\"30\" fill=\"#8c2b2b\"/><rect x=\"68\" y=\"20\" width=\"8\" height=\"30\" fill=\"#2b5c8c\"/><rect x=\"77\" y=\"20\" width=\"8\" height=\"30\" fill=\"#3f6b4f\"/><rect x=\"86\" y=\"20\" width=\"8\" height=\"30\" fill=\"#c9a24a\"/><rect x=\"95\" y=\"20\" width=\"8\" height=\"30\" fill=\"#6b4b8c\"/><rect x=\"104\" y=\"20\" width=\"8\" height=\"30\" fill=\"#8c2b2b\"/><rect x=\"113\" y=\"20\" width=\"8\" height=\"30\" fill=\"#2b5c8c\"/><rect x=\"122\" y=\"20\" width=\"8\" height=\"30\" fill=\"#3f6b4f\"/><rect x=\"131\" y=\"20\" width=\"8\" height=\"30\" fill=\"#c9a24a\"/><rect x=\"14\" y=\"56\" width=\"8\" height=\"30\" fill=\"#2b5c8c\"/><rect x=\"23\" y=\"56\" width=\"8\" height=\"30\" fill=\"#3f6b4f\"/><rect x=\"32\" y=\"56\" width=\"8\" height=\"30\" fill=\"#c9a24a\"/><rect x=\"41\" y=\"56\" width=\"8\" height=\"30\" fill=\"#6b4b8c\"/><rect x=\"50\" y=\"56\" width=\"8\" height=\"30\" fill=\"#8c2b2b\"/><rect x=\"59\" y=\"56\" width=\"8\" height=\"30\" fill=\"#2b5c8c\"/><rect x=\"68\" y=\"56\" width=\"8\" height=\"30\" fill=\"#3f6b4f\"/><rect x=\"77\" y=\"56\" width=\"8\" height=\"30\" fill=\"#c9a24a\"/><rect x=\"86\" y=\"56\" width=\"8\" height=\"30\" fill=\"#6b4b8c\"/><rect x=\"95\" y=\"56\" width=\"8\" height=\"30\" fill=\"#8c2b2b\"/><rect x=\"104\" y=\"56\" width=\"8\" height=\"30\" fill=\"#2b5c8c\"/><rect x=\"113\" y=\"56\" width=\"8\" height=\"30\" fill=\"#3f6b4f\"/><rect x=\"122\" y=\"56\" width=\"8\" height=\"30\" fill=\"#c9a24a\"/><rect x=\"131\" y=\"56\" width=\"8\" height=\"30\" fill=\"#6b4b8c\"/><rect x=\"14\" y=\"92\" width=\"8\" height=\"30\" fill=\"#3f6b4f\"/><rect x=\"23\" y=\"92\" width=\"8\" height=\"30\" fill=\"#c9a24a\"/><rect x=\"32\" y=\"92\" width=\"8\" height=\"30\" fill=\"#6b4b8c\"/><rect x=\"41\" y=\"92\" width=\"8\" height=\"30\" fill=\"#8c2b2b\"/><rect x=\"50\" y=\"92\" width=\"8\" height=\"30\" fill=\"#2b5c8c\"/><rect x=\"59\" y=\"92\" width=\"8\" height=\"30\" fill=\"#3f6b4f\"/><rect x=\"68\" y=\"92\" width=\"8\" height=\"30\" fill=\"#c9a24a\"/><rect x=\"77\" y=\"92\" width=\"8\" height=\"30\" fill=\"#6b4b8c\"/><rect x=\"86\" y=\"92\" width=\"8\" height=\"30\" fill=\"#8c2b2b\"/><rect x=\"95\" y=\"92\" width=\"8\" height=\"30\" fill=\"#2b5c8c\"/><rect x=\"104\" y=\"92\" width=\"8\" height=\"30\" fill=\"#3f6b4f\"/><rect x=\"113\" y=\"92\" width=\"8\" height=\"30\" fill=\"#c9a24a\"/><rect x=\"122\" y=\"92\" width=\"8\" height=\"30\" fill=\"#6b4b8c\"/><rect x=\"131\" y=\"92\" width=\"8\" height=\"30\" fill=\"#8c2b2b\"/>\n<rect x=\"10\" y=\"50\" width=\"134\" height=\"6\" fill=\"#6f4a39\"/><rect x=\"10\" y=\"86\" width=\"134\" height=\"6\" fill=\"#6f4a39\"/><rect x=\"10\" y=\"122\" width=\"134\" height=\"6\" fill=\"#6f4a39\"/>\n<path d=\"M170 200 Q166 140 190 130 h60 Q274 140 270 200Z\" fill=\"#7a2a33\"/><rect x=\"160\" y=\"150\" width=\"22\" height=\"50\" rx=\"8\" fill=\"#8c3340\"/><rect x=\"258\" y=\"150\" width=\"22\" height=\"50\" rx=\"8\" fill=\"#8c3340\"/>\n<rect x=\"300\" y=\"140\" width=\"80\" height=\"8\" fill=\"#6f4a39\"/><rect x=\"336\" y=\"148\" width=\"8\" height=\"50\" fill=\"#4a3329\"/>\n<rect x=\"306\" y=\"114\" width=\"40\" height=\"26\" rx=\"4\" fill=\"#5b3a2c\"/><circle cx=\"318\" cy=\"127\" r=\"7\" fill=\"#c9a24a\"/><rect x=\"330\" y=\"120\" width=\"12\" height=\"3\" fill=\"#222\"/><rect x=\"330\" y=\"126\" width=\"12\" height=\"3\" fill=\"#222\"/>\n<text x=\"318\" y=\"110\" font-size=\"14\" fill=\"#e2bf62\" class=\"fn\" style=\"animation-delay:0s\">♪</text><text x=\"330\" y=\"110\" font-size=\"14\" fill=\"#e2bf62\" class=\"fn\" style=\"animation-delay:1.2s\">♪</text><text x=\"312\" y=\"110\" font-size=\"14\" fill=\"#e2bf62\" class=\"fn\" style=\"animation-delay:2.4s\">♪</text>\n<rect x=\"356\" y=\"126\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#fff\"/><path d=\"M370 129 q6 0 6 5 q0 5 -6 5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/>\n<circle cx=\"363\" cy=\"120\" r=\"4\" fill=\"#fff\" opacity=\".6\" class=\"st\"/><circle cx=\"366\" cy=\"116\" r=\"3\" fill=\"#fff\" opacity=\".5\" class=\"st\" style=\"animation-delay:1.3s\"/>\n<rect x=\"190\" y=\"150\" width=\"60\" height=\"22\" rx=\"3\" fill=\"#222\"/><rect x=\"200\" y=\"138\" width=\"40\" height=\"14\" fill=\"#fbf6ec\"/>\n<circle cx=\"340\" cy=\"60\" r=\"40\" fill=\"#ffcf6e\" opacity=\".12\" class=\"gl\"/><rect x=\"336\" y=\"20\" width=\"8\" height=\"34\" fill=\"#444\"/><path d=\"M322 54 h36 l-6 12 h-24z\" fill=\"#c9a24a\"/></svg>", "shed": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"220\" fill=\"#0a0f0e\"/>\n<rect width=\"400\" height=\"220\" fill=\"#0a0f0e\"/>\n<rect x=\"0\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/><rect x=\"40\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/><rect x=\"80\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/><rect x=\"120\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/><rect x=\"160\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/><rect x=\"200\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/><rect x=\"240\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/><rect x=\"280\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/><rect x=\"320\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/><rect x=\"360\" y=\"0\" width=\"38\" height=\"220\" fill=\"#151c1a\" stroke=\"#0a0f0e\"/>\n<path d=\"M60 10 L230 210 L380 210 L80 0Z\" fill=\"#fff2b0\" opacity=\".14\" class=\"gl\"/>\n<rect x=\"40\" y=\"20\" width=\"10\" height=\"170\" rx=\"4\" fill=\"#4a6a8c\" transform=\"rotate(8 45 105)\"/><rect x=\"60\" y=\"20\" width=\"10\" height=\"170\" rx=\"4\" fill=\"#8c2b2b\" transform=\"rotate(8 65 105)\"/>\n<rect x=\"290\" y=\"120\" width=\"70\" height=\"50\" fill=\"#2a2420\"/><rect x=\"300\" y=\"100\" width=\"50\" height=\"22\" fill=\"#332b26\"/>\n<path d=\"M180 182 h120 q14 0 14 -12\" fill=\"none\" stroke=\"#6b4430\" stroke-width=\"6\"/><rect x=\"180\" y=\"168\" width=\"120\" height=\"10\" fill=\"#8a5a3a\"/>\n<path d=\"M200 194 q30 6 50 -2 l4 10 q-30 8 -56 0z\" fill=\"#b3243b\"/>\n<path d=\"M232 196 l2 -5 l2 5 l5 0 l-4 3 l2 5 l-5 -3 l-5 3 l2 -5 l-4 -3z\" fill=\"#e2bf62\" class=\"tw\"/>\n<circle cx=\"234\" cy=\"198\" r=\"14\" fill=\"#e2bf62\" opacity=\".25\" class=\"gl\"/>\n<g clip-path=\"url(#s00)\"><clipPath id=\"s00\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"30\"/></clipPath><g class=\"sn\"><circle cx=\"338\" cy=\"13\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"104\" cy=\"-4\" r=\"1.6\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"314\" cy=\"-19\" r=\"1.7\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"233\" cy=\"24\" r=\"1.7\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"113\" cy=\"13\" r=\"1.9\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"100\" cy=\"24\" r=\"2.4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"324\" cy=\"23\" r=\"1.4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"292\" cy=\"23\" r=\"2.0\" fill=\"#fff\" opacity=\".85\"/></g></g></svg>"}};
 const BOT = "https://t.me/IrisSchoolGamesBot";
 const tg = window.Telegram && Telegram.WebApp; if (tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()); }catch(e){} }
-const KEY = "case-"+D.id;
+const KEY = "case2-"+D.id;
 let S = load();
-function fresh(){ return {started:false, found:[], opened:[], asked:[], words:{}, mistakes:0, min:0, done:false}; }
+function fresh(){ return {lang:S0lang(), started:false, found:[], opened:[], asked:[], words:{}, mistakes:0, min:0, done:false, mute:false}; }
+function S0lang(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||"{}"); return o.lang||"en"; }catch(e){ return "en"; } }
 function load(){ try{ return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){ return fresh(); } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RU = () => S.lang==="ru";
+const plain = t => String(t).replace(/\{([^|}]+)\|[^}]+\}/g,"$1");
 function gloss(t){ return esc(t).replace(/\{([^|}]+)\|([^}]+)\}/g,(m,w,tr)=>`<span class="g${S.words[w]?' seen':''}" data-w="${w}" data-t="${tr}">${w}</span>`); }
-function block(en, ru){ return `<p class="txt">${gloss(en)}</p>${ru?`<button class="rub" data-ru>RU</button><p class="ru">${esc(ru)}</p>`:""}`; }
+function block(en, ru){ if(RU()) return `<p class="txt">${esc(ru||plain(en))}</p>`; return `<p class="txt">${gloss(en)}</p>${ru?`<button class="rub" data-ru>RU</button><p class="ru">${esc(ru)}</p>`:""}`; }
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),2400); }
 function has(id){ return S.found.includes(id); }
-function evTitle(id){ const e=allEv().find(x=>x.id===id); return e?e.t:id; }
 function allEv(){ const a=[]; for(const l of D.places) for(const h of l.spots) if(h.ev) a.push(h.ev); for(const p of D.people) for(const q of p.qs) if(q.ev) a.push(q.ev); return a; }
-function tick(m){ if(!D.clock) return; S.min += m; }
+function evTitle(id){ const e=allEv().find(x=>x.id===id); return e?e.t:id; }
+const TITLE = () => RU()? D.subtitle : D.title;
+
+/* ---------- звук и вибрация ---------- */
+let AC=null;
+function snd(kind){
+  if (S.mute) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const seq = {tap:[[660,.04]], found:[[523,.09],[659,.09],[784,.18]], open:[[392,.07],[523,.07],[784,.2]], bad:[[180,.22]], win:[[523,.12],[659,.12],[784,.12],[1047,.35]], tick:[[1200,.03]]}[kind]||[];
+    let t=AC.currentTime;
+    for(const [f,d] of seq){ const o=AC.createOscillator(), g=AC.createGain(); o.type=kind==="bad"?"sawtooth":"triangle"; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(kind==="bad"?.05:.12,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); t+=d*.8; }
+  }catch(e){}
+}
+function haptic(t){ try{ tg&&tg.HapticFeedback&&(t==="light"?tg.HapticFeedback.impactOccurred("light"):tg.HapticFeedback.notificationOccurred(t)); }catch(e){} }
+
+/* ---------- часы ---------- */
+let lastPlus=0;
+function tick(m){ if(!D.clock||!m) return; S.min += m; lastPlus=m; }
 function clockStr(){ const [h,mm]=D.clock.start.split(":").map(Number); let t=h*60+mm+S.min; t%=1440; return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0"); }
 function late(){ return D.clock && S.min >= D.clock.limit; }
-function header(){ return `<div class="top"><span class="t">${esc(D.title)}</span><span style="display:flex;gap:6px">${D.clock?`<span class="pill clock">🕛 ${clockStr()}</span>`:""}<span class="pill">🔎 ${S.found.length}/${allEv().length}</span></span></div>`; }
-
-let view = {name:"title"};
-function go(name, arg){ view={name,arg}; render(); window.scrollTo({top:0}); }
-function render(){
-  const nav=$("#nav"); nav.hidden = !S.started || S.done || view.name==="title";
-  document.querySelectorAll(".nav [data-go]").forEach(b=>b.classList.toggle("on", b.dataset.go===view.name || (view.name==="place"&&b.dataset.go==="places") || (view.name==="person"&&b.dataset.go==="people")));
-  const acc=document.querySelector('.nav [data-go="accuse"]'); acc.disabled = S.found.length < D.accuse.min;
-  const r = {title, places, place, people, person, notes, accuse, end}[view.name];
-  $("#app").innerHTML = r(view.arg);
+function clockSvg(size){ const [h,mm]=D.clock.start.split(":").map(Number); const t=h*60+mm+S.min; const ma=(t%60)*6, ha=((t/60)%12)*30;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="10" y1="10" x2="10" y2="5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" transform="rotate(${ha} 10 10)"/><line x1="10" y1="10" x2="10" y2="3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" transform="rotate(${ma} 10 10)"/></svg>`; }
+function header(){
+  const urgent = D.clock && D.clock.limit - S.min <= 12;
+  return `<div class="top"><span class="t">${esc(TITLE())}</span><span class="pills">${D.clock?`<span class="pill clock${urgent?" urgent":""}" id="clk">${clockSvg(14)} ${clockStr()}</span>`:""}<span class="pill" id="evpill">🔎 ${S.found.length}/${allEv().length}</span><button class="mute" data-mute>${S.mute?"🔇":"🔊"}</button></span></div>`;
 }
 
+/* ---------- портреты ---------- */
+function face(p, mini){
+  const L=p.look||{}, sk=L.skin||"#e8c4a0", hr=L.hair||"#3b2a20", cl=L.top||"#334", bg=L.bg||"var(--accent)";
+  const hair = {
+    short:`<path d="M30 40 Q30 18 50 17 Q70 18 70 40 Q66 28 50 27 Q34 28 30 40Z" fill="${hr}"/>`,
+    long:`<path d="M27 70 Q24 20 50 17 Q76 20 73 70 L66 70 Q68 34 50 28 Q32 34 34 70Z" fill="${hr}"/>`,
+    bun:`<circle cx="50" cy="14" r="8" fill="${hr}"/><path d="M30 40 Q30 18 50 18 Q70 18 70 40 Q64 27 50 27 Q36 27 30 40Z" fill="${hr}"/>`,
+    bald:`<path d="M30 42 Q29 34 33 30 L33 42Z M70 42 Q71 34 67 30 L67 42Z" fill="${hr}"/>`,
+    wavy:`<path d="M28 46 Q24 18 50 16 Q78 18 72 46 Q70 30 60 28 Q55 34 46 29 Q38 34 32 30 Q29 36 28 46Z" fill="${hr}"/>`,
+    cap:`<path d="M29 36 Q30 16 50 16 Q70 16 71 36Z" fill="${hr}"/><rect x="26" y="33" width="48" height="5" rx="2" fill="${hr}"/>`
+  }[L.style||"short"];
+  const ex = {
+    glasses:`<g fill="none" stroke="#222" stroke-width="1.6"><circle cx="42" cy="44" r="5.5"/><circle cx="58" cy="44" r="5.5"/><path d="M47.5 44h5"/></g>`,
+    beard:`<path d="M36 50 Q38 66 50 67 Q62 66 64 50 Q60 58 50 58 Q40 58 36 50Z" fill="${hr}"/>`,
+    moustache:`<path d="M42 54 Q50 50 58 54 Q50 52 42 54Z" fill="${hr}" stroke="${hr}" stroke-width="2"/>`,
+    pen:`<rect x="66" y="28" width="3" height="16" rx="1" fill="#c33" transform="rotate(25 67 36)"/>`,
+    hat:`<path d="M24 30 Q50 22 76 30 L70 32 Q50 26 30 32Z" fill="#fff"/><path d="M32 30 Q32 6 50 8 Q68 6 68 30Z" fill="#fff"/>`,
+    pearls:`<g fill="#fff">${[38,44,50,56,62].map(x=>`<circle cx="${x}" cy="${76+Math.abs(x-50)/6}" r="2"/>`).join("")}</g>`,
+    scarf:`<path d="M36 72 Q50 80 64 72 L62 80 Q50 86 38 80Z" fill="#b3243b"/>`,
+    tie:`<path d="M50 74 L46 78 L50 96 L54 78Z" fill="#7a1f2b"/>`,
+    paint:`<circle cx="60" cy="56" r="2" fill="#2f5bd3"/><circle cx="38" cy="88" r="3" fill="#2f5bd3"/>`
+  };
+  const extras=(L.extra||[]).map(x=>ex[x]||"").join("");
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="${bg}"/><g class="br">
+    <path d="M14 100 Q16 74 50 72 Q84 74 86 100Z" fill="${cl}"/><rect x="44" y="58" width="12" height="16" fill="${sk}"/>
+    <ellipse cx="50" cy="44" rx="19" ry="22" fill="${sk}"/>${hair}
+    <g class="bl"><ellipse cx="42" cy="44" rx="2.2" ry="2.8" fill="#222"/><ellipse cx="58" cy="44" rx="2.2" ry="2.8" fill="#222"/></g>
+    <path d="M${L.mood==="sad"?"44 58 Q50 54 56 58":L.mood==="smug"?"43 55 Q51 61 58 53":"44 55 Q50 60 56 55"}" fill="none" stroke="#7a3b2e" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="38" cy="52" rx="4" ry="2.4" fill="#e08b7a" opacity=".35"/><ellipse cx="62" cy="52" rx="4" ry="2.4" fill="#e08b7a" opacity=".35"/>
+    ${extras}</g></svg>`;
+}
+
+/* ---------- сцены ---------- */
+function scene(id, spots, cap){
+  const art = (D.art||{})[id]; if(!art) return "";
+  const hs = (spots||[]).filter(s=>s.xy).map(s=>{ const done=S.opened.includes(s.id), lk=s.lock&&!done;
+    return `<button class="hs${done?" done":""}${lk?" lk":""}" style="left:${s.xy[0]}%;top:${s.xy[1]}%" data-spot="${view.arg}:${s.id}" aria-label="${esc(lbl(s))}"><i>${done?"✓":lk?"🔒":""}</i></button>`; }).join("");
+  return `<div class="scene">${art}${hs}${cap?`<span class="cap">${esc(cap)}</span>`:""}</div>`;
+}
+const lbl = s => RU()? (s.labelRu||s.label) : s.label;
+const pname = l => RU()? l.ru : l.name;
+
+/* ---------- экраны ---------- */
+let view = {name:"title"}, animate=true;
+function go(name, arg){ view={name,arg}; animate=true; render(); window.scrollTo({top:0}); }
+function render(){
+  const nav=$("#nav"); nav.hidden = !S.started || S.done || view.name==="title" || view.name==="end";
+  document.querySelectorAll(".nav [data-go]").forEach(b=>b.classList.toggle("on", b.dataset.go===view.name || (view.name==="place"&&b.dataset.go==="places") || (view.name==="person"&&b.dataset.go==="people")));
+  const acc=document.querySelector('.nav [data-go="accuse"]'); acc.disabled = S.found.length < D.accuse.min; acc.classList.toggle("ready", !acc.disabled && view.name!=="accuse");
+  const r = {title, places, place, people, person, notes, accuse, end}[view.name];
+  const app=$("#app"); app.classList.remove("enter"); app.innerHTML = r(view.arg);
+  if (animate){ void app.offsetWidth; app.classList.add("enter"); animate=false; }
+  if (lastPlus && $("#clk")){ const p=document.createElement("span"); p.className="plus"; p.textContent="+"+lastPlus+" мин"; $("#clk").appendChild(p); lastPlus=0; }
+}
 function title(){
+  const t=TITLE();
   return `<section class="title">
-    <div class="kicker">${esc(D.kicker)}</div>
-    <h1>${esc(D.title)}</h1>
-    <div class="sub">${esc(D.subtitle)}</div>
-    <div class="meta"><span class="pill">${esc(D.level)}</span><span class="pill">${esc(D.length)}</span><span class="pill">тапни слово — увидишь перевод</span></div>
+    ${scene("title",null,"")}
+    <div class="kicker">${esc(RU()?D.kickerRu:D.kicker)}</div>
+    <h1>${t.split(" ").map((w,j,a)=>`<span style="white-space:nowrap;animation:none">${[...w].map((c,i)=>`<span style="animation-delay:${.2+(a.slice(0,j).join(" ").length+i)*.04}s">${esc(c)}</span>`).join("")}</span>`).join(" ")}</h1>
+    <div class="sub">${esc(RU()?D.title:D.subtitle)}</div>
+    <div class="lang"><button class="${RU()?"":"on"}" data-lang="en">English<small>учим язык</small></button><button class="${RU()?"on":""}" data-lang="ru">Русский<small>просто детектив</small></button></div>
+    <div class="meta">${(RU()?["на русском",D.length,D.clock?"часы тикают":"3 подозреваемых"]:[D.level,D.length,"тапни слово — перевод"]).map(x=>`<span class="pill">${esc(x)}</span>`).join("")}</div>
     <div class="paper" style="text-align:left">${block(D.intro.en, D.intro.ru)}</div>
     <button class="cta" data-start>${S.started&&!S.done?"Продолжить дело":"Открыть дело"}</button>
     ${S.started?`<button class="back" data-reset>Начать заново</button>`:""}
@@ -136,7 +288,7 @@ function places(){
   return header()+`<div class="kicker" style="margin-top:6px">Куда пойдём?</div><div class="list">${D.places.map((l,i)=>{
     const lock = l.needs && !l.needs.every(has);
     const left = l.spots.filter(s=>!S.opened.includes(s.id)).length;
-    return `<button class="item${lock?" locked":""}" data-place="${l.id}"><span class="ic">${lock?"🔒":l.icon||i+1}</span><span><div class="nm">${esc(l.name)}</div><div class="sm">${esc(lock?l.lockMsg:l.ru)}</div></span><span class="badge">${lock?"":left?left+" ⦿":"✓"}</span></button>`;
+    return `<button class="item${lock?" locked":""}" data-place="${l.id}"><span class="ic">${lock?"🔒":l.icon||i+1}</span><span><div class="nm">${esc(pname(l))}</div><div class="sm">${esc(lock?l.lockMsg:(RU()?l.spots.length+" мест для осмотра":l.ru))}</div></span><span class="badge">${lock?"":left?left+" ⦿":"✓"}</span></button>`;
   }).join("")}</div>${tipLine()}`;
 }
 function tipLine(){
@@ -145,63 +297,89 @@ function tipLine(){
 }
 function place(id){
   const l = D.places.find(x=>x.id===id);
-  return header()+`<button class="back" data-go="places">← Все места</button><div class="paper">
-    <h2>${esc(l.name)}</h2><div class="ru-name">${esc(l.ru)}</div>
+  return header()+`<button class="back" data-go="places">← Все места</button>
+  ${scene(l.id, l.spots, "нажимайте на светящиеся точки")}
+  <div class="paper">
+    <h2>${esc(pname(l))}</h2>${RU()?"":`<div class="ru-name">${esc(l.ru)}</div>`}
     ${block(l.desc, l.descRu)}
-    <div class="spots">${l.spots.map(s=>`<button class="spot${S.opened.includes(s.id)?" done":""}" data-spot="${l.id}:${s.id}"><span>${esc(s.label)}</span><span>${s.lock&&!S.opened.includes(s.id)?"🔒":S.opened.includes(s.id)?"✓":"→"}</span></button>`).join("")}</div>
+    <div class="spots">${l.spots.map(s=>`<button class="spot${S.opened.includes(s.id)?" done":""}" data-spot="${l.id}:${s.id}"><span>${esc(lbl(s))}</span><span>${s.lock&&!S.opened.includes(s.id)?"🔒":S.opened.includes(s.id)?"✓":"→"}</span></button>`).join("")}</div>
     <div id="out">${lastOut && lastOut.place===id ? lastOut.html : ""}</div>
   </div>`;
 }
 let lastOut=null;
 function openSpot(pid, sid){
   const l=D.places.find(x=>x.id===pid), s=l.spots.find(x=>x.id===sid);
+  snd("tap"); haptic("light");
   if (s.lock && !S.opened.includes(sid)) return askLock(s, ()=>{ reveal(l,s); });
   reveal(l,s);
 }
 function reveal(l,s){
   const first = !S.opened.includes(s.id);
   if (first){ S.opened.push(s.id); tick(D.clock?D.clock.spot:0); }
-  let html = `<div class="found">${block(s.text, s.ru)}`;
-  if (s.ev){ html += `<span class="ev">🔎 Улика: ${esc(s.ev.t)}</span>`; if(!has(s.ev.id)){ S.found.push(s.ev.id); toast("Новая улика в блокноте!"); } }
+  let html = `<div class="found">${block(s.text, s.ru)}`, newEv=null;
+  if (s.ev){ html += `<span class="ev">🔎 Улика: ${esc(s.ev.t)}</span>`; if(!has(s.ev.id)){ S.found.push(s.ev.id); newEv=s.ev; } }
   html += `</div>`;
   lastOut = {place:l.id, html}; save(); render();
   const o=$("#out"); if(o) o.scrollIntoView({behavior:"smooth",block:"center"});
+  if (newEv) setTimeout(()=>evFly(newEv.t), 350);
 }
+function evFly(t){
+  snd("found"); haptic("success");
+  const d=document.createElement("div"); d.className="evfly"; d.innerHTML=`<div class="ico">🔎</div><div class="k">Новая улика</div><div class="tt">${esc(t)}</div>`; document.body.appendChild(d);
+  const pill=$("#evpill"); const r=pill?pill.getBoundingClientRect():{left:innerWidth-60,top:14,width:40,height:20};
+  const dx=r.left+r.width/2-innerWidth/2, dy=r.top+r.height/2-(innerHeight*.42+d.offsetHeight/2);
+  const a=d.animate([{opacity:0,transform:"scale(.5) rotate(-8deg)"},{opacity:1,transform:"scale(1.05) rotate(2deg)",offset:.18},{opacity:1,transform:"scale(1) rotate(0)",offset:.6},{opacity:0,transform:`translate(${dx}px,${dy}px) scale(.12)`}],{duration:1700,easing:"cubic-bezier(.5,0,.3,1)"});
+  a.onfinish=()=>{ d.remove(); const p=$("#evpill"); if(p){ p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump"); } };
+}
+const LOCK_SVG=`<svg class="lock" viewBox="0 0 56 64"><path class="sh" d="M16 30 V20 a12 12 0 0 1 24 0 V30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="8" y="28" width="40" height="32" rx="7" fill="var(--accent)"/><circle cx="28" cy="42" r="4" fill="var(--paper)"/><rect x="26.5" y="44" width="3" height="8" rx="1.5" fill="var(--paper)"/></svg>`;
 function askLock(s, ok){
+  const L = RU() && s.lock.ru ? s.lock.ru : s.lock;
   const m=document.createElement("div"); m.className="modal";
-  m.innerHTML=`<div class="paper"><div class="kicker" style="color:var(--accent)">🔒 Замок</div><p class="txt">${gloss(s.lock.q)}</p><div>${s.lock.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div><p class="hint" hidden></p><button class="back" style="color:var(--ink);margin-top:8px" data-x>Закрыть</button></div>`;
+  m.innerHTML=`<div class="paper">${LOCK_SVG}<div class="kicker" style="color:var(--accent);text-align:center">Замок</div><p class="txt">${RU()?esc(L.q):gloss(L.q)}</p><div>${L.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div><p class="hint" hidden></p><button class="back" style="color:var(--ink);margin-top:8px" data-x>Закрыть</button></div>`;
   document.body.appendChild(m);
   m.addEventListener("click", e=>{
     if (e.target===m || e.target.dataset.x!==undefined){ m.remove(); return; }
-    const b=e.target.closest(".opt"); if(!b) return;
-    if (+b.dataset.i===s.lock.a){ m.remove(); toast("Открыто! ✓"); ok(); }
-    else { b.classList.add("bad"); S.mistakes++; save(); const h=m.querySelector(".hint"); h.hidden=false; h.textContent="Подсказка: "+s.lock.hint; }
+    const b=e.target.closest(".opt"); if(!b||m.dataset.ok) return;
+    const pap=m.querySelector(".paper");
+    if (+b.dataset.i===L.a){ m.dataset.ok=1; b.classList.add("good"); m.querySelector(".lock").classList.add("open"); snd("open"); haptic("success"); setTimeout(()=>{ m.remove(); ok(); }, 750); }
+    else { b.classList.add("bad"); snd("bad"); haptic("error"); pap.classList.remove("shake"); void pap.offsetWidth; pap.classList.add("shake"); S.mistakes++; save(); const h=m.querySelector(".hint"); h.hidden=false; h.textContent="Подсказка: "+L.hint; }
   });
 }
 function people(){
   return header()+`<div class="kicker" style="margin-top:6px">С кем поговорить?</div><div class="list">${D.people.map(p=>{
     const avail = p.qs.filter(q=>!q.needs||q.needs.every(has)).length, asked=p.qs.filter(q=>S.asked.includes(p.id+q.k)).length;
-    return `<button class="item" data-person="${p.id}"><span class="ic">${esc(p.name[0])}</span><span><div class="nm">${esc(p.name)}</div><div class="sm">${esc(p.role)}</div></span><span class="badge">${asked}/${avail}</span></button>`;
+    return `<button class="item" data-person="${p.id}"><span class="ic">${face(p)}</span><span><div class="nm">${esc(p.name)}</div><div class="sm">${esc(p.role)}</div></span><span class="badge">${asked}/${avail}</span></button>`;
   }).join("")}</div>${tipLine()}`;
 }
+let typing=null;
 function person(id){
   const p=D.people.find(x=>x.id===id);
-  const chat = p.qs.filter(q=>S.asked.includes(p.id+q.k)).map(q=>`<div class="b q">${esc(q.q)}</div><div class="b a">${gloss(q.a)}${q.ru?`<br><button class="rub" data-ru>RU</button><span class="ru">${esc(q.ru)}</span>`:""}</div>`).join("");
+  const asked = p.qs.filter(q=>S.asked.includes(p.id+q.k));
+  const chat = asked.map((q,i)=>{ const last=i===asked.length-1 && typing===p.id+q.k;
+    const ans = RU()? esc(q.ru||plain(q.a)) : `${gloss(q.a)}${q.ru?`<br><button class="rub" data-ru>RU</button><span class="ru">${esc(q.ru)}</span>`:""}`;
+    return `<div class="b q">${esc(RU()?(q.qRu||q.q):q.q)}</div><div class="b a${last?"":(i===asked.length-1&&justAsked===p.id+q.k?" new":"")}">${last?`<span class="dots"><i></i><i></i><i></i></span>`:ans}</div>`; }).join("");
   const open = p.qs.filter(q=>!S.asked.includes(p.id+q.k) && (!q.needs||q.needs.every(has)));
   const hidden = p.qs.filter(q=>q.needs && !q.needs.every(has)).length;
   return header()+`<button class="back" data-go="people">← Все люди</button><div class="paper">
-    <h2>${esc(p.name)}</h2><div class="ru-name">${esc(p.role)}</div>${block(p.intro, p.introRu)}
+    <div class="who"><div class="face">${face(p)}</div><div><h2>${esc(p.name)}</h2><div class="ru-name">${esc(p.role)}</div></div></div>${block(p.intro, p.introRu)}
     <div class="chat">${chat}</div>
-    <div class="qs">${open.map(q=>`<button class="spot" data-ask="${p.id}:${q.k}"><span>${esc(q.q)}</span><span>?</span></button>`).join("")}</div>
-    ${hidden?`<p class="txt" style="font-size:13px;opacity:.6">Новые вопросы появятся, когда найдёте больше улик.</p>`:""}
+    <div class="qs">${typing?"":open.map(q=>`<button class="spot" data-ask="${p.id}:${q.k}"><span>${esc(RU()?(q.qRu||q.q):q.q)}</span><span>?</span></button>`).join("")}</div>
+    ${hidden&&!typing?`<p class="txt" style="font-size:13px;opacity:.6">Новые вопросы появятся, когда найдёте больше улик.</p>`:""}
   </div>`;
 }
-function ask(pid,k){ const p=D.people.find(x=>x.id===pid); const q=p.qs.find(x=>x.k===k); S.asked.push(pid+k); tick(D.clock?D.clock.ask:0); if(q.ev&&!has(q.ev.id)){ S.found.push(q.ev.id); toast("Новая улика в блокноте!"); } save(); render(); const c=document.querySelector(".chat"); if(c) c.lastElementChild.scrollIntoView({behavior:"smooth",block:"center"}); }
+let justAsked=null;
+function ask(pid,k){
+  const p=D.people.find(x=>x.id===pid); const q=p.qs.find(x=>x.k===k);
+  S.asked.push(pid+k); tick(D.clock?D.clock.ask:0); typing=pid+k; snd("tap"); save(); render();
+  const c=document.querySelector(".chat"); if(c&&c.lastElementChild) c.lastElementChild.scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(()=>{ typing=null; justAsked=pid+k; render(); justAsked=null; const c=document.querySelector(".chat"); if(c&&c.lastElementChild) c.lastElementChild.scrollIntoView({behavior:"smooth",block:"center"});
+    if(q.ev&&!has(q.ev.id)){ S.found.push(q.ev.id); save(); render(); setTimeout(()=>evFly(q.ev.t),300); } }, 900);
+}
 function notes(){
   const words=Object.entries(S.words);
   return header()+`<div class="paper nb"><h2>Блокнот</h2>
-    <h3>Улики · ${S.found.length}</h3><ul>${S.found.length?S.found.map(id=>`<li>🔎 ${esc(evTitle(id)||id)}</li>`).join(""):`<li style="opacity:.6">Пока пусто. Осмотрите места.</li>`}</ul>
-    <h3>Новые слова · ${words.length}</h3><ul>${words.length?words.map(([w,t])=>`<li class="w"><b>${esc(w)}</b><span>${esc(t)}</span></li>`).join(""):`<li style="opacity:.6">Нажимайте на подчёркнутые слова — они сохранятся здесь.</li>`}</ul>
+    <h3>Улики · ${S.found.length}</h3><ul>${S.found.length?S.found.map((id,i)=>`<li style="animation-delay:${i*.05}s">🔎 ${esc(evTitle(id))}</li>`).join(""):`<li style="opacity:.6">Пока пусто. Осмотрите места.</li>`}</ul>
+    ${RU()&&!words.length?"":`<h3>Новые слова · ${words.length}</h3><ul>${words.length?words.map(([w,t])=>`<li class="w"><b>${esc(w)}</b><span>${esc(t)}</span></li>`).join(""):`<li style="opacity:.6">Нажимайте на подчёркнутые слова — они сохранятся здесь.</li>`}</ul>`}
   </div>`;
 }
 let pickSus=null;
@@ -209,7 +387,7 @@ function accuse(){
   const ev = S.found.map(id=>({id,t:evTitle(id)}));
   return header()+`<div class="paper"><h2>Кто виновен?</h2>
     <p class="txt" style="font-size:15px">Выберите подозреваемого и ровно ${D.accuse.pick} улики, которые это доказывают.</p>
-    <div class="pick">${D.people.filter(p=>!p.notSuspect).map(p=>`<label><input type="radio" name="s" value="${p.id}" ${pickSus===p.id?"checked":""}> <b>${esc(p.name)}</b> — ${esc(p.role)}</label>`).join("")}</div>
+    <div class="pick">${D.people.filter(p=>!p.notSuspect).map(p=>`<label><input type="radio" name="s" value="${p.id}" ${pickSus===p.id?"checked":""}><span class="mini">${face(p)}</span><span><b>${esc(p.name)}</b><br><small style="opacity:.7">${esc(p.role)}</small></span></label>`).join("")}</div>
     <h3 style="font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-top:18px">Доказательства</h3>
     <div class="pick">${ev.map(e=>`<label><input type="checkbox" name="e" value="${e.id}"> ${esc(e.t)}</label>`).join("")}</div>
     <p class="hint" id="ah" hidden></p>
@@ -219,13 +397,14 @@ function accuse(){
 function judge(){
   const s=document.querySelector('input[name=s]:checked'); const e=[...document.querySelectorAll('input[name=e]:checked')].map(x=>x.value);
   const h=$("#ah"); h.hidden=false;
-  if(!s){ h.textContent="Выберите подозреваемого."; return; }
+  const fail=t=>{ h.textContent=t; snd("bad"); haptic("error"); const p=h.closest(".paper"); p.animate([{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"none"}],{duration:300}); };
+  if(!s) return fail("Выберите подозреваемого.");
   pickSus=s.value;
-  if(e.length!==D.accuse.pick){ h.textContent=`Отметьте ровно ${D.accuse.pick} улики.`; return; }
-  if(s.value!==D.accuse.who){ S.mistakes++; save(); h.textContent=D.accuse.wrong[s.value]||"Не сходится. Перечитайте улики."; return; }
+  if(e.length!==D.accuse.pick) return fail(`Отметьте ровно ${D.accuse.pick} улики.`);
+  if(s.value!==D.accuse.who){ S.mistakes++; save(); return fail(D.accuse.wrong[s.value]||"Не сходится. Перечитайте улики."); }
   const bad=e.filter(x=>!D.accuse.proof.includes(x));
-  if(bad.length){ S.mistakes++; save(); h.textContent="Подозреваемый верный, но улика «"+evTitle(bad[0])+"» ничего не доказывает против него. Замените её."; return; }
-  S.done=true; save(); go("end");
+  if(bad.length){ S.mistakes++; save(); return fail("Подозреваемый верный, но улика «"+evTitle(bad[0])+"» ничего не доказывает против него. Замените её."); }
+  S.done=true; save(); go("end"); snd("win"); haptic("success"); confetti();
 }
 function end(){
   let stars = Math.max(1, 3 - Math.floor(S.mistakes/2));
@@ -233,29 +412,38 @@ function end(){
   if (D.clock && !onTime) stars=Math.max(1,stars-1);
   const words=Object.keys(S.words).length;
   return `<section class="title">
+    ${scene("end",null,"") || scene("title",null,"")}
     <div class="kicker">Дело закрыто</div>
-    <div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
+    <div class="stars">${[0,1,2].map(i=>`<span style="animation-delay:${.4+i*.25}s">${i<stars?"★":"☆"}</span>`).join("")}</div>
     ${D.clock?`<div class="sub">${onTime?"Вы успели до полуночи!":"Полночь уже пробила — но звезда найдена!"}</div>`:""}
     <div class="paper" style="text-align:left">${block(D.epilogue.en, D.epilogue.ru)}
-      <p class="txt" style="font-size:14px;opacity:.75">Ошибок: ${S.mistakes} · новых слов: ${words} · улик: ${S.found.length}/${allEv().length}</p></div>
+      <p class="txt" style="font-size:14px;opacity:.75">Ошибок: ${S.mistakes}${RU()?"":` · новых слов: ${words}`} · улик: ${S.found.length}/${allEv().length}</p></div>
     <a class="cta" href="${BOT}" data-bot style="text-decoration:none;display:inline-block">${esc(D.ctaText)}</a>
-    <button class="cta ghost" data-go="notes">Мои новые слова</button>
+    ${words?`<button class="cta ghost" data-go="notes">Мои новые слова</button>`:""}
     <button class="back" data-reset>Сыграть заново</button>
   </section>`;
 }
+function confetti(){
+  const c=$("#boom"), x=c.getContext("2d"), d=devicePixelRatio||1; c.width=innerWidth*d; c.height=innerHeight*d; x.scale(d,d);
+  const cols=[getComputedStyle(document.documentElement).getPropertyValue('--accent'),getComputedStyle(document.documentElement).getPropertyValue('--accent2'),"#fff"];
+  const P=[...Array(140)].map(()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6.28,s:4+Math.random()*6,c:cols[Math.random()*3|0]}));
+  let f=0; (function step(){ x.clearRect(0,0,innerWidth,innerHeight); for(const p of P){ p.vy+=.35; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=.2; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); } if(++f<170) requestAnimationFrame(step); else x.clearRect(0,0,innerWidth,innerHeight); })();
+}
 document.addEventListener("click", e=>{
   const t=e.target;
-  if (t.classList.contains("g")){ const w=t.dataset.w; S.words[w]=t.dataset.t; save(); t.classList.add("seen"); showTip(t); return; }
+  if (t.classList.contains("g")){ const w=t.dataset.w; if(!S.words[w]) snd("tick"); S.words[w]=t.dataset.t; save(); t.classList.add("seen"); showTip(t); return; }
   const b=t.closest("button,a"); if(!b) return;
   if (b.hasAttribute("data-ru")){ const n=b.nextElementSibling; n.classList.toggle("on"); return; }
-  if (b.hasAttribute("data-start")){ S.started=true; save(); go("places"); return; }
-  if (b.hasAttribute("data-reset")){ S=fresh(); lastOut=null; pickSus=null; save(); go("title"); return; }
+  if (b.dataset.lang){ S.lang=b.dataset.lang; save(); snd("tap"); animate=true; render(); return; }
+  if (b.hasAttribute("data-mute")){ S.mute=!S.mute; save(); render(); return; }
+  if (b.hasAttribute("data-start")){ S.started=true; save(); snd("open"); go("places"); return; }
+  if (b.hasAttribute("data-reset")){ const lg=S.lang; S=fresh(); S.lang=lg; lastOut=null; pickSus=null; save(); go("title"); return; }
   if (b.hasAttribute("data-judge")) return judge();
   if (b.hasAttribute("data-bot") && tg && tg.openTelegramLink){ e.preventDefault(); tg.openTelegramLink(BOT); return; }
-  if (b.dataset.go){ if(b.disabled) return; go(b.dataset.go); return; }
-  if (b.dataset.place){ const l=D.places.find(x=>x.id===b.dataset.place); if(l.needs&&!l.needs.every(has)){ toast(l.lockMsg); return; } go("place", l.id); return; }
+  if (b.dataset.go){ if(b.disabled) return; snd("tap"); go(b.dataset.go); return; }
+  if (b.dataset.place){ const l=D.places.find(x=>x.id===b.dataset.place); if(l.needs&&!l.needs.every(has)){ toast(l.lockMsg); snd("bad"); return; } snd("tap"); go("place", l.id); return; }
   if (b.dataset.spot){ const [p,s]=b.dataset.spot.split(":"); openSpot(p,s); return; }
-  if (b.dataset.person){ go("person", b.dataset.person); return; }
+  if (b.dataset.person){ snd("tap"); go("person", b.dataset.person); return; }
   if (b.dataset.ask){ const [p,k]=b.dataset.ask.split(":"); ask(p,k); return; }
 });
 function showTip(el){
