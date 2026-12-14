@@ -7,7 +7,7 @@
 <title>Midnight at Frostwood</title>
 <link rel="preload" as="image" href="art/title.webp">
 <link rel="preload" as="font" type="font/woff" crossorigin href="art/cormorant.woff">
-<link rel="stylesheet" href="story.css?v=bf4c172b3a">
+<link rel="stylesheet" href="story.css?v=958785b284">
 <script async src="https://telegram.org/js/telegram-web-app.js" id="tgbridge"></script>
 </head>
 <body>
@@ -307,7 +307,13 @@
           ],
           "a": "My boots? Er… the snow came in through the door. Yes, that's it.",
           "ru": "Мои ботинки? Э-э… снег намело через дверь. Да, точно.",
-          "qRu": "Почему у вас мокрые ботинки?"
+          "qRu": "Почему у вас мокрые ботинки?",
+          "after": [
+            "oscar1"
+          ],
+          "unless": [
+            "oscar4"
+          ]
         },
         {
           "k": "3",
@@ -317,7 +323,13 @@
           ],
           "a": "Mr. Black? I don't know any Mr. Black. Maybe it's a {mistake|ошибка}.",
           "ru": "Мистер Блэк? Не знаю никакого мистера Блэка. Наверное, это ошибка.",
-          "qRu": "Кто такой мистер Блэк?"
+          "qRu": "Кто такой мистер Блэк?",
+          "after": [
+            "oscar1"
+          ],
+          "unless": [
+            "oscar4"
+          ]
         },
         {
           "k": "4",
@@ -327,8 +339,140 @@
           ],
           "a": "…All right. I needed money. The bank wants it before tomorrow. I am so sorry, Aunt Holly.",
           "ru": "…Ладно. Мне нужны были деньги. Банк требует их до завтра. Прости меня, тётя Холли.",
-          "qRu": "Мы нашли звезду в шарфе с буквами O.W."
+          "qRu": "Мы нашли звезду в шарфе с буквами O.W.",
+          "after": [
+            "oscar1"
+          ],
+          "afterAny": [
+            "oscar8",
+            "oscar6",
+            "oscar7",
+            "oscar5"
+          ],
+          "final": true,
+          "beat": [
+            "His voice drops.",
+            "Оскар говорит почти шёпотом."
+          ],
+          "alternate": {
+            "when": "oscar6",
+            "a": "You said you could help. I took the star to pay the {debt|долг}. I hid it in my scarf. Please come with me to tell Aunt Holly.",
+            "ru": "Вы сказали, что можете помочь. Я взял звезду, чтобы отдать долг. Спрятал её в шарфе. Пойдёмте вместе к тёте Холли, я ей всё расскажу."
+          }
+        },
+        {
+          "k": "5",
+          "q": "Ivy says you read her chapter about the shed.",
+          "qRu": "Айви говорит, вы читали главу про сарай.",
+          "a": "I only read a page. Fine, two pages. A shed is a strange place to hide something so valuable, isn’t it?",
+          "ru": "Я прочёл всего страницу. Ладно, две. Странно прятать такую дорогую вещь в сарае, правда?",
+          "after": [
+            "ivy4",
+            "oscar1"
+          ],
+          "unless": [
+            "oscar4"
+          ]
+        },
+        {
+          "k": "6",
+          "q": "You don’t have to face the bank alone. Can I help?",
+          "qRu": "Вам не обязательно решать всё одному. Чем помочь?",
+          "a": "The bank wants the money tomorrow. Mr. Black offered me ten thousand. I didn’t know what to do.",
+          "ru": "Банк требует деньги завтра. Мистер Блэк предложил десять тысяч. Я не знал, что делать.",
+          "needs": [
+            "debt"
+          ],
+          "after": [
+            "oscar3"
+          ],
+          "fork": "bank",
+          "tone": "Предложить помощь",
+          "unless": [
+            "oscar4"
+          ],
+          "beat": [
+            "He lets out a long breath.",
+            "Оскар медленно выдыхает."
+          ]
+        },
+        {
+          "k": "7",
+          "q": "The bank wants its money. Is that why Black texted you?",
+          "qRu": "Банк требует деньги. Поэтому Блэк вам написал?",
+          "a": "Give me that letter. All right, I know him. But a text message proves nothing.",
+          "ru": "Отдайте письмо. Ладно, я его знаю. Но одно сообщение ничего не доказывает.",
+          "needs": [
+            "debt"
+          ],
+          "after": [
+            "oscar3"
+          ],
+          "fork": "bank",
+          "tone": "Надавить",
+          "unless": [
+            "oscar4"
+          ],
+          "beat": [
+            "He straightens his tie.",
+            "Оскар поправляет галстук."
+          ]
+        },
+        {
+          "k": "8",
+          "q": "Nick saw you outside. Did the snow come in, or did you go out?",
+          "qRu": "Ник видел вас в саду. Это снег попал в дом или вы вышли на улицу?",
+          "a": "I went out for a minute. I heard a noise by the shed. That’s all.",
+          "ru": "Я вышел на минуту. Услышал шум у сарая. Вот и всё.",
+          "after": [
+            "oscar2",
+            "nick2"
+          ],
+          "unless": [
+            "oscar4"
+          ]
         }
+      ],
+      "room": "office",
+      "nameRu": "Оскар Уинтер",
+      "anchor": 68,
+      "height": 83,
+      "cues": [
+        [
+          "+oscar4",
+          "Will you come with me to see my aunt?",
+          "Вы пойдёте со мной к тёте?"
+        ],
+        [
+          "?4",
+          "Where did you find that?",
+          "Где вы это нашли?"
+        ],
+        [
+          "?6",
+          "That letter is private.",
+          "Это личное письмо."
+        ],
+        [
+          "?8",
+          "What did the cook say?",
+          "Что сказал повар?"
+        ],
+        [
+          "?3",
+          "Please put my phone down.",
+          "Положите, пожалуйста, мой телефон."
+        ],
+        [
+          "?2",
+          "My boots? Why?",
+          "Мои ботинки? А что?"
+        ],
+        [
+          "",
+          "Can this wait until tomorrow?",
+          "Это может подождать до завтра?"
+        ]
       ]
     },
     {
@@ -347,15 +491,93 @@
         },
         {
           "k": "2",
-          "q": "Did you see anyone in the garden?",
-          "a": "Yes! At about 23:10 I saw a tall man with a {torch|фонарик} near the shed. I think it was Oscar.",
-          "ru": "Да! Около 23:10 я видел у сарая высокого мужчину с фонариком. По-моему, это был Оскар.",
+          "q": "I found tracks in the snow. Did you see anyone?",
+          "a": "Yes! Just after eleven I saw a tall man with a {torch|фонарик} near the shed. I think it was Oscar.",
+          "ru": "Да! В начале двенадцатого я видел у сарая высокого мужчину с фонариком. По-моему, это был Оскар.",
           "ev": {
             "id": "witness",
-            "t": "Ник видел высокого мужчину у сарая в 23:10"
+            "t": "Ник видел высокого мужчину с фонариком у сарая"
           },
-          "qRu": "Вы видели кого-нибудь в саду?"
+          "qRu": "В снегу остались следы. Вы кого-нибудь видели?",
+          "needs": [
+            "steps"
+          ],
+          "after": [
+            "nick1"
+          ],
+          "beat": [
+            "He turns towards the window.",
+            "Ник оборачивается к окну."
+          ]
+        },
+        {
+          "k": "3",
+          "q": "Are those your footprints under the tree?",
+          "qRu": "Следы под ёлкой ваши?",
+          "a": "Oh, the {flour|мука}! Yes. I carried the cookies through the hall. Check the note by the plate.",
+          "ru": "Ох, мука! Да. Я нёс печенье через холл. Посмотрите записку у тарелки.",
+          "after": [
+            "nick1"
+          ],
+          "needs": [
+            "flour"
+          ]
+        },
+        {
+          "k": "4",
+          "q": "Did you leave the oven before eleven?",
+          "qRu": "Вы отходили от духовки до одиннадцати?",
+          "a": "No. I watched the cookies for twenty minutes. My last batch went black, and I didn’t want that to happen again.",
+          "ru": "Нет, все двадцать минут я следил за печеньем. Прошлая партия сгорела, и я не хотел, чтобы это повторилось.",
+          "after": [
+            "nick3"
+          ],
+          "needs": [
+            "timer"
+          ]
+        },
+        {
+          "k": "5",
+          "q": "What could you see in the torchlight?",
+          "qRu": "Что вы разглядели в свете фонаря?",
+          "a": "Something red. It caught on the door of the {shed|сарай}. He pulled it free and went inside.",
+          "ru": "Что-то красное. Оно зацепилось за дверь сарая. Он потянул за край и вошёл внутрь.",
+          "after": [
+            "nick2",
+            "holly4"
+          ]
         }
+      ],
+      "room": "kitchen",
+      "nameRu": "Ник",
+      "anchor": 56,
+      "height": 84,
+      "cues": [
+        [
+          "?5",
+          "Wait. I remember something else.",
+          "Постойте. Я ещё кое-что вспомнил."
+        ],
+        [
+          "?2",
+          "You can see the garden from here.",
+          "Отсюда виден сад."
+        ],
+        [
+          "?3",
+          "Oh no. Flour everywhere!",
+          "Ой. Я всё испачкал мукой!"
+        ],
+        [
+          "+nick2",
+          "I wish I’d seen his face.",
+          "Жаль, я не разглядел его лица."
+        ],
+        [
+          "",
+          "Want a warm cookie?",
+          "Хотите тёплого печенья?"
+        ]
       ]
     },
     {
@@ -381,7 +603,84 @@
           "a": "Here, in the library. I listened to the concert on the radio and drank cocoa.",
           "ru": "Здесь, в библиотеке. Слушала концерт по радио и пила какао.",
           "qRu": "Где вы были в 23:00?"
+        },
+        {
+          "k": "3",
+          "q": "Could you hear anything over the music?",
+          "qRu": "Кроме музыки вы что-нибудь слышали?",
+          "a": "The back door slammed between two songs. Then a man said, “Where did I put my torch?”",
+          "ru": "В перерыве между песнями хлопнула задняя дверь. Потом мужской голос произнёс «Куда же я дел фонарик?»",
+          "after": [
+            "ivy2"
+          ],
+          "needs": [
+            "radio"
+          ]
+        },
+        {
+          "k": "4",
+          "q": "Someone actually went out in the snow. Who read chapter seven?",
+          "qRu": "Кто-то и правда вышел в снег. Кто читал седьмую главу?",
+          "a": "Oscar did. He brought me cocoa yesterday. He even asked why my thief chose the {shed|сарай}.",
+          "ru": "Оскар. Вчера он принёс мне какао. Он даже спросил, почему мой вор выбрал именно сарай.",
+          "after": [
+            "ivy1"
+          ],
+          "needs": [
+            "steps"
+          ],
+          "beat": [
+            "She looks over her glasses.",
+            "Айви смотрит поверх очков."
+          ]
+        },
+        {
+          "k": "5",
+          "q": "Nick saw a man with a torch. Did you know the voice?",
+          "qRu": "Ник видел мужчину с фонарём. Вы узнали голос?",
+          "a": "I think it was Oscar. But I only heard him. Nick had a better view from the kitchen.",
+          "ru": "Думаю, это был Оскар. Но я его только слышала. Нику из кухни было виднее.",
+          "after": [
+            "ivy3",
+            "nick2"
+          ]
         }
+      ],
+      "room": "library",
+      "nameRu": "Айви Фрост",
+      "anchor": 54,
+      "height": 85,
+      "cues": [
+        [
+          "?5",
+          "That voice… I know it.",
+          "Этот голос… Я его знаю."
+        ],
+        [
+          "?4",
+          "You read chapter seven, then?",
+          "Так вы прочитали седьмую главу?"
+        ],
+        [
+          "?1",
+          "You’ve found my new novel.",
+          "Вы нашли мой новый роман."
+        ],
+        [
+          "?3",
+          "Listen. You can hear the back door.",
+          "Прислушайтесь. Отсюда слышно заднюю дверь."
+        ],
+        [
+          "+ivy2",
+          "I was right here in this chair.",
+          "Я сидела здесь, в этом кресле."
+        ],
+        [
+          "",
+          "Shh. I’m working on the ending.",
+          "Тсс. Я работаю над концовкой."
+        ]
       ]
     },
     {
@@ -404,8 +703,87 @@
           "q": "Who knew where the star was?",
           "a": "Only my family. Oscar knows that box very well.",
           "ru": "Только моя семья. Оскар прекрасно знает эту шкатулку.",
-          "qRu": "Кто знал, где хранится звезда?"
+          "qRu": "Кто знал, где хранится звезда?",
+          "after": [
+            "holly1"
+          ]
+        },
+        {
+          "k": "3",
+          "q": "The lid says “Open only at midnight”. Who opened it early?",
+          "qRu": "На крышке написано «Открывать только в полночь». Кто открыл шкатулку раньше?",
+          "a": "I did, at eleven. The lid felt too light. The {velvet|бархат} was still warm, but the star was gone.",
+          "ru": "Я, в одиннадцать. Крышка показалась слишком лёгкой. Бархат ещё был тёплым, а звезды уже не было.",
+          "items": [
+            "box"
+          ]
+        },
+        {
+          "k": "4",
+          "q": "Nick saw someone with a torch. Who keeps one here?",
+          "qRu": "Ник видел человека с фонариком. У кого здесь есть фонарик?",
+          "a": "Oscar keeps one in his office, beside the door. He uses it to check the garden at night.",
+          "ru": "Оскар держит фонарик в кабинете у двери. По ночам он обходит с ним сад.",
+          "after": [
+            "nick2"
+          ]
+        },
+        {
+          "k": "5",
+          "q": "Has a Mr. Black ever stayed here?",
+          "qRu": "У вас останавливался мистер Блэк?",
+          "a": "Last winter. He collects old decorations. He asked Oscar about the star, right here by the fire.",
+          "ru": "Прошлой зимой. Он коллекционирует старые украшения. Он расспрашивал Оскара о звезде прямо здесь, у камина.",
+          "after": [
+            "oscar3"
+          ]
+        },
+        {
+          "k": "6",
+          "q": "Oscar told me everything. Can you help him?",
+          "qRu": "Оскар мне всё рассказал. Вы сможете ему помочь?",
+          "a": "Of course. He should have come to me first. Bring him here. We have a tree to decorate.",
+          "ru": "Конечно. Надо было сразу прийти ко мне. Приведите его сюда. Нам ещё ёлку наряжать.",
+          "after": [
+            "oscar4"
+          ]
         }
+      ],
+      "room": "lobby",
+      "nameRu": "Миссис Холли Уинтер",
+      "anchor": 44,
+      "height": 79,
+      "cues": [
+        [
+          "+holly6",
+          "Come on. It’s almost midnight.",
+          "Идёмте. Скоро полночь."
+        ],
+        [
+          "?6",
+          "Has Oscar told you what happened?",
+          "Оскар рассказал, что случилось?"
+        ],
+        [
+          "?5",
+          "Mr. Black? I remember him.",
+          "Мистер Блэк? Я его помню."
+        ],
+        [
+          "?4",
+          "Did Nick see someone outside?",
+          "Ник кого-то видел в саду?"
+        ],
+        [
+          "?3",
+          "The lid was closed when I came in.",
+          "Когда я вошла, крышка была закрыта."
+        ],
+        [
+          "",
+          "We always put the star on last.",
+          "Звезду мы всегда вешаем последней."
+        ]
       ]
     }
   ],
@@ -434,6 +812,6 @@
   "kickerRu": "Канун Нового года · Дело 31/12"
 }
 </script>
-<script src="game.js?v=cb16dce5c8"></script>
+<script src="game.js?v=6fdd89a9bb"></script>
 </body>
 </html>

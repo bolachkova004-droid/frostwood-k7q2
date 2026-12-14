@@ -84,6 +84,7 @@ function tools() {
     tool('mute',S.mute?'mute':'sound',S.mute?'Включить звук':'Выключить звук');
 }
 function updateTools(){
+  if(paused())finishSpeech();
   document.documentElement.classList.toggle("still",paused());
   for(const node of document.querySelectorAll(".tools")) node.innerHTML=tools();
   animation.sync();
@@ -126,8 +127,9 @@ function inventory(){
   const foundItems=[];
   for(const l of D.places)for(const s of l.spots){
     if(!S.opened.includes(s.id)||!s.ev&&s.id!=='ticket')continue;
+    if(s.person){foundItems.push(`<button title="Показания официанта" aria-label="Показания официанта" data-review="waiter" style="background-image:url(art/waiter-idle.webp);background-size:cover;background-position:center"></button>`);continue;}
     const full=['bag','switch','scarf'].includes(s.id);
-    const art=full?s.id:l.id;
+    const art=full?s.id:actorArt(l.id);
     const [x,y]=full?[50,50]:s.xy;
     const pos=(n,len)=>Math.max(0,Math.min(100,(n-50/len)*len/(len-1)));
     const width=full?2:4,height=width/1.5;
@@ -147,12 +149,13 @@ function picture(id,cls=''){
   return `<img class="${cls}" src="art/${id}.webp" alt="" draggable="false">`;
 }
 function scene(id,spots,alt) {
-  const npc=!!witness(id);
-  const points=(spots||[]).map((s,i)=>{
+  const npc=witness(id), p=npc||(spots&&resident(id));
+  const room=npc?npc.room:id;
+  const points=(spots||[]).filter(s=>!s.person).map((s,i)=>{
     const done=S.opened.includes(s.id);
     return `<button class="hs${done?' done':''}" style="left:${s.xy[0]}%;top:${s.xy[1]}%;--n:${i}" data-spot="${id}:${s.id}" aria-label="${esc(lbl(s))}" title="${esc(lbl(s))}"><i>${done?icon('check',15):i+1}</i></button>`;
   }).join('');
-  return `<div class="scene" data-scene="${id}"><img class="plate" alt="${esc(alt||'')}" src="art/${id}${npc?'-idle':''}.webp" draggable="false" fetchpriority="high">${npc?picture(id,"talk"):""}<canvas class="life" aria-hidden="true"></canvas>${points}${spots?'<canvas class="lens" hidden aria-hidden="true"></canvas>':''}</div>`;
+  return `<div class="scene${npc?' closeup':''}" data-scene="${room}" ${p?`data-actor="${p.id}"`:''}><img class="plate" alt="${esc(alt||'')}" src="art/${actorArt(room)}.webp" draggable="false" fetchpriority="high">${sceneFigure(p,npc)}<canvas class="life" aria-hidden="true"></canvas>${points}${spots?'<canvas class="lens" hidden aria-hidden="true"></canvas>':''}</div>`;
 }
 function cover(){
   const label=S.done?"Посмотреть финал":S.started?"Продолжить дело":"Открыть дело";
@@ -182,9 +185,9 @@ function places(){
       const locked=l.needs&&!l.needs.every(has);
       const n=l.spots.filter(s=>S.opened.includes(s.id)).length;
       return `<button class="room${locked?' locked':''}" data-place="${l.id}" aria-disabled="${!!locked}">
-        ${picture(l.id)}<span class="shade"></span>
+        ${picture(actorArt(l.id))}${roomFigure(l,i)}<span class="shade"></span>
         <span class="room-id">${pad(i+1)}</span><span class="counter">${locked?icon('lock',17):n===l.spots.length?icon('check',17):icon('search',15)+' '+n+'/'+l.spots.length}</span>
-        <span class="room-name">${esc(pname(l))}<small>${esc(locked?l.lockMsg:RU()?l.name:l.ru)}</small></span></button>`;
+        <span class="room-name">${esc(pname(l))}<small>${esc(locked?l.lockMsg:RU()?l.name:l.ru)}</small>${roomCast(l)}</span></button>`;
     }).join('')}</div>`+tipLine();
 }
 function place(id){
@@ -193,62 +196,223 @@ function place(id){
     ${scene(l.id,l.spots,l.ru)}
     <div class="under-scene"><button data-points aria-pressed="false">${icon("eye",17)} Подсветка</button><span id="guidance">Ищите предметы</span><button class="lens-switch" data-lens aria-pressed="false">${icon('zoom',17)} Лупа</button></div></div>
     <div class="room-text"><h1>${esc(pname(l))}</h1>${RU()?'':`<div class="subtitle">${esc(l.ru)}</div>`}
-      ${block(l.desc,l.descRu)}
-      <div class="choices">${l.spots.map((s,i)=>{
+      ${greet(resident(l.id))}${block(l.desc,l.descRu)}
+      <div class="choices">${l.spots.filter(s=>!s.person).map((s,i)=>{
         const done=S.opened.includes(s.id);
         return `<button class="choice${done?' done':''}" data-spot="${id}:${s.id}"><span class="idx">${i+1}</span><span>${esc(lbl(s))}</span>${icon(done?'check':isPuzzle(s)?'lock':'right',17)}</button>`;
       }).join('')}</div></div></div>`;
 }
+/* A question stays open until it has been asked, unless a different response
+   to the same decision has been chosen. Old interview IDs keep their meaning. */
+const resident=room=>D.people.find(p=>p.room===room);
+const displayName=p=>RU()?p.nameRu:p.name;
+const talked=k=>S.asked.includes(k);
+const inspected=sid=>S.opened.includes(sid);
+const qLabel=q=>RU()?q.qRu:q.q;
+const spotBy=sid=>D.places.flatMap(l=>l.spots).find(s=>s.id===sid);
+const interviewKey=(p,q)=>p.id+q.k;
+const isFollow=q=>!!(q.after||q.afterAny||q.needs||q.items);
+function remaining(p,q){
+  if(talked(interviewKey(p,q))||q.unless?.some(talked))return false;
+  return !q.fork||!p.qs.some(o=>o.fork===q.fork&&talked(interviewKey(p,o)));
+}
+function canAsk(p,q){
+  return remaining(p,q)&&(!q.needs||q.needs.every(has))&&(!q.items||q.items.every(inspected))
+    &&(!q.after||q.after.every(talked))&&(!q.afterAny||q.afterAny.some(talked));
+}
+const available=p=>p.qs.filter(q=>canAsk(p,q));
+const topicCount=qs=>new Set(qs.map(q=>q.fork||q.k)).size;
+const openedTopics=p=>topicCount(available(p).filter(isFollow));
+const allFollow=()=>D.people.reduce((sum,p)=>sum+openedTopics(p),0);
+const askedCount=p=>p.qs.filter(q=>talked(p.id+q.k)).length;
+const availableKeys=()=>new Set(D.people.flatMap(p=>available(p).map(q=>p.id+q.k)));
+const newlyOpened=old=>D.people.flatMap(p=>available(p).filter(q=>!old.has(p.id+q.k)).map(q=>p.id+q.k));
+const countLabel=n=>n===1?'1 новая тема':n<5?n+' новые темы':n+' новых тем';
+const questionCount=n=>n===1?'1 вопрос':n<5?n+' вопроса':n+' вопросов';
+const badge=n=>n?`<span class="fresh" aria-label="${countLabel(n)}">+${n}</span>`:'';
+let speaking=null,session=null;
+const actorArt=id=>id==='cafe'?'cafe-room':id;
+const dialogueIcon=(size=18)=>icon('say',size);
+icons.say='<path d="M4 3.5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z"/><path d="M7 10.5h.2m4.7 0h.2m4.7 0h.2" stroke-width="2.6"/>';
+icons.fast='<path d="m3 5 8 7-8 7m10-14 8 7-8 7"/>';
+// The former one-line café encounter is now the waiter's first answer.
+if(inspected('waiter')&&!talked('waiter1')&&has('waiter'))S.asked.push('waiter1');
+function goPerson(pid,key=''){
+  const p=witness(pid);
+  if(!p||S.done)return;
+  const from=view.name==='people'?'people':view.name==='notes'?'notes':'place';
+  go('person',pid,{from,prompt:key});
+}
+function fromPerson(){
+  if(view.from==='people'||view.from==='notes')return go(view.from);
+  go('place',witness(view.arg).room);
+}
+function roomFigure(l,i){
+  const p=resident(l.id);
+  if(!p)return '';
+  return `<span class="cutout" aria-hidden="true" style="background-image:url(art/${p.id}-poses.webp);--delay:${-i*1.6}s"></span>`;
+}
+function roomCast(l){
+  const p=resident(l.id);
+  if(!p)return '';
+  return `<span class="on-site">${dialogueIcon(15)}${esc(displayName(p))}${badge(openedTopics(p))}</span>`;
+}
+function sceneFigure(p,portrait){
+  if(!p)return '';
+  const count=openedTopics(p);
+  return `<img class="atlas" hidden src="art/${p.id}-poses.webp" alt="" draggable="false" fetchpriority="high">${portrait?'':`<button class="actor-hit" data-person="${p.id}" style="--at:${p.anchor}%;--high:${p.height}%" aria-label="Поговорить · ${esc(displayName(p))}" title="${esc(displayName(p))}"><span class="speech-mark${count?' live':''}">${dialogueIcon(18)}</span></button>`}`;
+}
+function greet(p){
+  if(!p)return '';
+  const count=openedTopics(p),any=available(p),onSite=view.name==='place';
+  const [,en,ru]=p.cues.find(([cond])=>!cond||(cond[0]==='?'?any.some(q=>q.k===cond.slice(1)):talked(cond.slice(1))));
+  const line=onSite?`<span class="aside" lang="${S.lang}">${RU()?'«'+esc(ru)+'»':'“'+esc(en)+'”'}</span>`:'';
+  const button=`<button class="choice meet" data-person="${p.id}"><span class="meet-top">${dialogueIcon(18)}<span>${esc(displayName(p))}</span><small>${count?countLabel(count):any.length?'Поговорить':'Диалог'}</small>${icon('right',16)}</span>${line}</button>`;
+  if(!onSite||RU())return button;
+  return `<div class="speech-box">${button}<button class="gloss-line" aria-label="Перевод реплики" aria-expanded="false" data-ru>${icon('language',16)}</button><p hidden class="ru">${esc(ru)}</p></div>`;
+}
 function people(){
   return header()+heading('Люди',String(D.people.length))+`<div class="cast">${D.people.map(p=>{
-    const n=p.qs.filter(q=>S.asked.includes(p.id+q.k)).length;
-    const available=p.qs.filter(q=>!q.needs||q.needs.every(has)).length;
-    return `<button class="person" data-person="${p.id}">${picture(p.id)}
-      <span class="identify"><strong>${esc(p.name)}</strong><small>${esc(p.role)}</small></span>
-      <span class="answered">${n}/${available}</span>${icon('right',16)}</button>`;
+    const fresh=openedTopics(p),count=topicCount(available(p));
+    return `<button class="person" data-person="${p.id}">${picture(p.id+'-idle')}
+      <span class="identify"><strong>${esc(displayName(p))}</strong><small>${esc(p.role)} · ${esc(pname(roomOf(p.room)))}</small>
+      <span class="cast-status${fresh?' active':''}">${fresh?countLabel(fresh):count?questionCount(count):p.qs.some(q=>remaining(p,q))?'Ждём зацепок':'Разговор завершён'}</span></span>${icon('right',16)}</button>`;
   }).join('')}</div>`+tipLine();
 }
-function person(id) {
-  const p=witness(id);
-  const asked=S.asked.map(k=>p.qs.find(q=>k===id+q.k)).filter(Boolean);
-  const avail=p.qs.filter(q=>!S.asked.includes(p.id+q.k)&&(!q.needs||q.needs.every(has)));
-  const hidden=p.qs.some(q=>q.needs&&!q.needs.every(has));
-  const history=asked.map(q=>{
-    const wait=pending===p.id+q.k;
-    return `<div class="bubble q">${esc(RU()?q.qRu||q.q:q.q)}</div><div class="bubble a">${wait?'<span class="dots" aria-label="Отвечает"><i></i><i></i><i></i></span>':block(q.a,q.ru)}</div>`;
-  });
-  const conversation=history.length?`<div class="chat" aria-live="polite">${history[history.length-1]}</div>`:"";
-  return header()+`<div class="subbar">${back('people','Все люди')}<span>${esc(p.name)}</span><small>${asked.length} / ${p.qs.length}</small></div>`+`<section class="interview"><div class="profile">
-    <div class="photo">${scene(p.id,null,p.name)}</div>
-    <div class="bio"><div class="speaker"><h1>${esc(p.name)}</h1><div class="subtitle">${esc(p.role)}</div></div>
-    ${conversation||block(p.intro,p.introRu)}</div></div>
-    <div class="replies"><div class="dossier"><div class="kicker">Собеседник · ${pad(D.people.indexOf(p)+1)}</div><h2>${esc(p.name)}</h2><p class="role">${esc(p.role)}</p>${asked.length?block(p.intro,p.introRu):''}</div><div class="choices">${pending?'':avail.map(q=>`<button class="choice" data-ask="${id}:${q.k}"><span>${esc(RU()?q.qRu||q.q:q.q)}</span>${icon('right',17)}</button>`).join('')}</div>
-    ${hidden&&!pending?'<p class="hint-line">Когда найдёте больше улик, появятся новые вопросы.</p>':''}
-    ${asked.length&&!avail.length&&!pending?back('people','К списку собеседников'):''}
-    ${history.length>1?`<details class="transcript"><summary>Предыдущие ответы · ${history.length-1}</summary>${history.slice(0,-1).join('')}</details>`:''}</div></section>`;
+function leadCards(keys,except=''){
+  if(!keys?.length||S.done)return '';
+  const links=[];
+  for(const p of D.people){
+    if(p.id===except)continue;
+    const qs=available(p).filter(q=>keys.includes(p.id+q.k));
+    if(!qs.length)continue;
+    const q=qs[0];
+    links.push(`<button class="choice follow" data-person="${p.id}" data-topic="${p.id+q.k}">
+       ${picture(p.id+'-idle')}<span><small>${esc(displayName(p))} · ${esc(pname(roomOf(p.room)))}</small>${esc(q.fork?(RU()?'Выбрать, как спросить':'Choose how to ask'):qLabel(q))}</span>${icon('right',16)}</button>`);
+  }
+  if(!links.length)return '';
+  return `<div class="leads"><div class="label">${dialogueIcon(16)} ${links.length===1?'Новая тема':'Новые темы'}</div>${links.join('')}</div>`;
 }
-function ask(pid,k) {
-  if(pending||S.asked.includes(pid+k))return;
-  const q=witness(pid).qs.find(q=>q.k===k);
-  // Persist the answer and its evidence together, even if the webview is closed mid-reply.
-  S.asked.push(pid+k); tick(D.clock?.ask);
-  const added=q.ev&&!has(q.ev.id);
-  if(added) S.found.push(q.ev.id);
-  save();snd('tap');pending=pid+k;
-  render(false);
-  const latest=()=>{ const el=$('.interview'); if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start',behavior:paused()?'auto':'smooth'}); };
-  latest();
-  const ticket=S;
-  setTimeout(()=>{
-    if(ticket!==S)return;
-    pending=null;
-    if(view.name==='person'){
-      render(false);
-      if(view.arg===pid){ latest(); respond(pid); }
+function answerFor(p,q){
+  const before=S.asked.indexOf(q.alternate?.when);
+  return before!==-1&&before<S.asked.indexOf(p.id+q.k)?{...q,...q.alternate}:q;
+}
+function dialogueHistory(p){
+  return S.asked.map(k=>p.qs.find(q=>k===p.id+q.k)).filter(Boolean).map(q=>answerFor(p,q));
+}
+function utterance(q){
+  return `<div class="bubble q">${esc(qLabel(q))}</div><div class="bubble a">${block(q.a,q.ru)}</div>`;
+}
+function caseTranscripts(){
+  const people=D.people.filter(p=>askedCount(p));
+  if(!people.length)return '';
+  return `<section class="logbook"><h2>Разговоры <small>${S.asked.length}</small></h2>
+    ${people.map(p=>`<details class="transcript"><summary>${esc(displayName(p))} · ${askedCount(p)}</summary>
+      ${dialogueHistory(p).map(utterance).join('')}${S.done?'':greet(p)}</details>`).join('')}
+  </section>`;
+}
+function liveLine(q,play){
+  const en=!RU(),original=en?q.a:q.ru;
+  const tokens=original.match(/(?:\{[^}]+\}|[^\s{}])+\s*/gu)||[original];
+  const lines=[];
+  for(let i=0;i<tokens.length;i+=5){
+    const t=tokens.slice(i,i+5).join('');
+    lines.push(`<span class="phrase" style="--delay:${Math.min(i*72,2910)}ms">${en?gloss(t):esc(t)}</span>`);
+  }
+  return `<div class="answer${play?' reading-out':''}">${q.beat?`<div class="beat">${esc(q.beat[en?0:1])}</div>`:''}
+    <p class="txt" lang="${S.lang}">${lines.join('')}</p>
+    ${en?`<button class="rub" data-ru aria-expanded="false">${icon('language',16)} Перевод</button><p class="ru" hidden>${esc(q.ru)}</p>`:''}
+    ${play&&tokens.length>5?`<button class="skip" data-fast aria-label="Показать весь ответ" title="Показать весь ответ">${icon('fast',17)}</button>`:''}</div>`;
+}
+function followHint(p){
+  const waiting=p.qs.filter(q=>remaining(p,q));
+  if(!waiting.length)return '<p class="hint-line">Вы обсудили все доступные темы.</p>';
+  const hints=[];
+  for(const q of waiting){
+    const missing=[...(q.needs||[]).filter(k=>!has(k)),...(q.items||[]).filter(k=>!inspected(k))];
+    const missingKeys=[...(q.after||[]).filter(k=>!talked(k))];
+    if(q.afterAny&&!q.afterAny.some(talked))missingKeys.push(...q.afterAny);
+    const cost=missingKeys.length+missing.length;
+    for(const k of missingKeys){
+      const other=D.people.find(o=>o!==p&&available(o).some(a=>o.id+a.k===k));
+      if(other)hints.push({cost,body:`<button data-person="${other.id}" data-topic="${k}">${dialogueIcon(17)} Поговорить · ${esc(displayName(other))} ${icon('right',16)}</button>`});
     }
-    if(added) found(q.ev);
-  },paused()?0:680);
+    for(const k of missing){
+      const room=D.places.find(l=>l.spots.some(s=>s.id===k||s.ev?.id===k));
+      if(room&&(!room.needs||room.needs.every(has)))hints.push({cost,body:`<button data-place="${room.id}">${icon('search',17)} Осмотреть · ${esc(pname(room))} ${icon('right',16)}</button>`});
+    }
+  }
+  const clue=hints.sort((a,b)=>a.cost-b.cost)[0];
+  return clue?`<details class="next-hint"><summary>Как открыть следующую тему?</summary>${clue.body}</details>`:'<p class="hint-line">Сверьте показания других героев и осмотрите комнаты. Потом вернитесь к разговору.</p>';
 }
+function person(id){
+  const p=witness(id),l=roomOf(p.room),history=dialogueHistory(p),last=history.at(-1);
+  const recent=speaking&&last&&speaking.key===id+last.k;
+  const next=available(p);
+  const invited=q=>view.prompt===id+q.k||recent&&speaking.keys.includes(id+q.k);
+  next.sort((a,b)=>Number(!!a.final)-Number(!!b.final)||Number(invited(b))-Number(invited(a))||Number(isFollow(b))-Number(isFollow(a)));
+  // The two responses to a choice must stay together, even when another lead arrived last.
+  for(const name of new Set(next.filter(q=>q.fork).map(q=>q.fork))){
+    const first=next.findIndex(q=>q.fork===name);
+    const rest=next.filter(q=>q.fork!==name);
+    rest.splice(first,0,...next.filter(q=>q.fork===name));
+    next.splice(0,next.length,...rest);
+  }
+  const backLabel=view.from==='people'?'Все люди':view.from==='notes'?'Блокнот':pname(l);
+  const conversation=last?`<div class="chat" aria-live="polite">
+    <div class="bubble q">${esc(qLabel(last))}</div>
+    <div class="bubble a">${pending?'<span class="dots" aria-label="Отвечает"><i></i><i></i><i></i></span>':liveLine(last,recent&&!paused())}</div>
+    ${recent&&speaking.clue?`<div class="added">${icon('notes',16)} В блокноте · ${esc(speaking.clue.t)}</div>`:''}</div>`:block(p.intro,p.introRu);
+  const shown=new Set();
+  const options=next.map(q=>{
+    const first=q.fork&&!shown.has(q.fork);
+    if(q.fork)shown.add(q.fork);
+    return `${first?'<div class="fork">Выберите одну из двух реплик</div>':''}<button class="choice${invited(q)?' invited':''}" data-ask="${id}:${q.k}">
+      <span>${q.tone?`<small>${q.tone}</small>`:isFollow(q)?'<small>Новая тема</small>':''}${esc(qLabel(q))}</span>${icon('right',16)}</button>`;
+  }).join('');
+  return header()+`<div class="subbar dialogue-head"><button class="back" data-from>${icon('left',17)} ${esc(backLabel)}</button><span>${esc(displayName(p))}</span></div>
+    <section class="interview"><div class="profile"><div class="photo">${scene(p.id,null,displayName(p))}</div>
+    <div class="bio"><div class="speaker"><h1>${esc(displayName(p))}</h1><div class="subtitle">${esc(p.role)}</div></div>
+      ${conversation}</div></div>
+    <div class="replies"><div class="dossier"><div class="kicker">${esc(pname(l))}</div><h2>${esc(displayName(p))}</h2><p class="role">${esc(p.role)}</p></div>
+    ${pending?'':`${recent?leadCards(speaking.keys,id):''}<div class="choices">${options}</div>
+      ${!next.length?followHint(p):''}<button class="leave" data-place="${l.id}">${icon('search',16)} Продолжить осмотр · ${esc(pname(l))}</button>
+      ${history.length>1?`<details class="transcript"><summary>Предыдущие ответы · ${history.length-1}</summary>${history.slice(0,-1).map(utterance).join('')}</details>`:''}`}</div></section>`;
+}
+function finishSpeech(){
+  const box=app.querySelector('.reading-out');
+  if(box){box.classList.remove('reading-out');box.querySelector('[data-fast]')?.remove();}
+  const stage=app.querySelector('.speaking');if(stage)stage.classList.remove('speaking');
+}
+function ask(pid,k){
+  if(pending||view.name!=='person'||view.arg!==pid||S.done)return;
+  const p=witness(pid),q=p.qs.find(q=>q.k===k);
+  if(!q||!canAsk(p,q))return;
+  const before=availableKeys(),item=q.opens&&spotBy(q.opens),ev=q.ev||item?.ev;
+  if(item&&!inspected(item.id))S.opened.push(item.id);
+  S.asked.push(pid+k);tick(D.clock?.ask);
+  const clue=ev&&!has(ev.id)?ev:null;
+  if(clue)S.found.push(clue.id);
+  save();snd('tap');
+  const job=session={key:pid+k,keys:newlyOpened(before),clue};
+  pending=job.key;speaking=null;view.prompt='';
+  render(false);
+  const follow=()=>{
+    const el=$('.interview');
+    if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start',behavior:paused()?'auto':'smooth'});
+  };
+  follow();
+  setTimeout(()=>{
+    if(job!==session)return;
+    pending=null;speaking=job;render(false);follow();
+    const line=answerFor(p,q),duration=Math.min(5800,Math.max(2600,plain(RU()?line.ru:line.a).length*43));
+    respond(pid,duration);
+    if(clue){snd('found');haptic('success');}
+    else if(job.keys.length)haptic('light');
+    setTimeout(()=>{if(job===session)finishSpeech();},duration);
+  },paused()?0:q.beat?620:390);
+}
+
 function notes(){
   const entries=Object.entries(S.words);
   return header()+(S.done?back('end','К финалу'):'')+heading('Блокнот')+puzzleLink()+`<div class="notebook"><section>
@@ -256,7 +420,7 @@ function notes(){
     ${S.found.map((id,i)=>`<button data-review="${id}" class="entry"><b>${pad(i+1)}</b><span>${esc(evTitle(id))}</span>${icon('right',17)}</button>`).join('')||'<p class="hint-line">Осмотрите комнаты и поговорите с героями. Здесь появятся ваши находки.</p>'}
     </section>
     ${RU()&&!entries.length?'':`<section><h2>Словарь <small>${words()}</small></h2>
-    ${entries.map(([w,t])=>`<div class="entry word"><b lang="en">${esc(w)}</b><span>${esc(t)}</span></div>`).join('')||'<p class="hint-line">Нажимайте на подчёркнутые слова. Они сохранятся здесь вместе с переводом.</p>'}</section>`}</div>`;
+    ${entries.map(([w,t])=>`<div class="entry word"><b lang="en">${esc(w)}</b><span>${esc(t)}</span></div>`).join('')||'<p class="hint-line">Нажимайте на подчёркнутые слова. Они сохранятся здесь вместе с переводом.</p>'}</section>`}${caseTranscripts()}</div>`;
 }
 function accuse(){
   return header()+heading('Кто виновен?')+`<p class="prompt">Выберите подозреваемого и три улики, которые доказывают его вину.</p>
@@ -314,7 +478,7 @@ function render(animate=true) {
   nav.hidden=!S.started||S.done||name==='title'||name==='end';
   if(!nav.hidden) nav.innerHTML=Object.entries({places:'Места',people:'Люди',notes:'Блокнот',accuse:'Виновный'}).map(([id,t])=>{
     const ready=S.found.length>=D.accuse.min;
-    return `<button data-go="${id}" ${id===tab?'aria-current="page"':''} ${id==='accuse'&&!ready?'disabled':''}>${icon(id==='accuse'&&!ready?'lock':id,20)}${t}</button>`;
+    return `<button data-go="${id}" ${id===tab?'aria-current="page"':''} ${id==='accuse'&&!ready?'disabled':''}>${icon(id==='accuse'&&!ready?'lock':id,20)}${t}${id==='people'?badge(allFollow()):''}</button>`;
   }).join('');
   if(lastPlus&&$('#clk')){
     const t=document.createElement("span");t.className='plus';t.textContent='+'+lastPlus+' мин';$('#clk').appendChild(t);
@@ -323,9 +487,10 @@ function render(animate=true) {
   bindScene();
   animation.sync();tgBack();
 }
-function go(name,arg){
+function go(name,arg,entry={}){
+  pending=null;speaking=null;session=null;
   if(modal)closeModal(false);
-  view={name,arg};render();window.scrollTo(0,0);
+  view={name,arg,...entry};render();window.scrollTo(0,0);
 }
 function showModal(html,kind=''){
   clearTip();
@@ -381,19 +546,21 @@ function found(ev){
   snd('found');haptic('success');
   if(!modal)toast("В блокноте — "+ev.t);
 }
-function detail(l,s,added=false){
+function detail(l,s,added=false,leads=[]){
   const full=['bag','switch','scarf'].includes(s.id);
   // A magnified crop of the actual inspection target, except for newly uncovered objects.
   const [x,y]=s.xy;
-  const art=s.id==='waiter'?scene('waiter',null,lbl(s)):full?scene(s.id,null,lbl(s)):`<div class="detail" style="--x:${Math.min(50,Math.max(0,x-25))}%;--y:${Math.min(68,Math.max(0,y-16))}%">${picture(l.id)}</div>`;
+  const art=s.id==='waiter'?scene('waiter',null,lbl(s)):full?scene(s.id,null,lbl(s)):`<div class="detail" style="--x:${Math.min(50,Math.max(0,x-25))}%;--y:${Math.min(68,Math.max(0,y-16))}%">${picture(actorArt(l.id))}</div>`;
   const count=l.spots.filter(i=>!S.opened.includes(i.id)).length;
   showModal(`${art}<div class="info">
     <div class="kicker">${esc(pname(l))}</div><h2 id="dialogueTitle">${esc(lbl(s))}</h2>
     ${block(s.text,s.ru)}
     ${s.ev?`<div class="evidence">${icon('notes',18)}<div><b>${added?'Добавлено в блокнот':'В блокноте'}</b>${esc(s.ev.t)}</div></div>`:''}
+    ${leadCards(leads)}
     <button class="cta" ${view.name==='place'&&view.arg===l.id&&!count?'data-go="places"':'data-close'}>${view.name==='notes'?'К блокноту':view.name!=='place'||view.arg!==l.id?'Вернуться':count?'Продолжить осмотр':'Все места'} ${icon('right',18)}</button></div>`,full?'reveal':'');
 }
 function reveal(l,s) {
+  const before=availableKeys();
   const added=s.ev&&!has(s.ev.id);
   if(!S.opened.includes(s.id)){
     S.opened.push(s.id);tick(D.clock?.spot);
@@ -401,7 +568,7 @@ function reveal(l,s) {
     save();render(false);
     lastFocus=app.querySelector('.choice[data-spot="'+l.id+':'+s.id+'"]');
   }
-  detail(l,s,added);
+  detail(l,s,added,newlyOpened(before));
   if(added)found(s.ev);
 }
 function review(id){
@@ -418,6 +585,7 @@ function review(id){
 function backAction(){
   if(modal)return closeModal();
   if(app.querySelector('.examining'))return $('[data-lens]').click();
+  if(view.name==='person')return fromPerson();
   if(S.done&&view.name==='notes')return go('end');
   go(({place:'places',person:'people',people:'places',notes:'places',accuse:'places'})[view.name]||'title');
 }
@@ -453,8 +621,11 @@ document.addEventListener('click',e=>{
   if(!b||b.disabled||(modal&&!modal.contains(b)))return;
   const d=b.dataset;
   if("close" in d)return closeModal();
+  if('fast' in d)return finishSpeech();
+  if('from' in d)return fromPerson();
   if(d.w)return showTip(b);
   if('ru' in d){
+    if(b.closest('.answer'))finishSpeech();
     const ru=b.nextElementSibling;ru.hidden=!ru.hidden;
     b.setAttribute('aria-expanded',!ru.hidden);return;
   }
@@ -487,7 +658,7 @@ document.addEventListener('click',e=>{
     }
     return reveal(l,s);
   }
-  if(d.person){snd('tap');return go('person',d.person);}
+  if(d.person){snd('tap');return goPerson(d.person,d.topic);}
   if(d.ask)return ask(...d.ask.split(':'));
   if(d.item){const [id,sid]=d.item.split(':'),l=roomOf(id);return detail(l,l.spots.find(s=>s.id===sid));}
   if('puzzles' in d)return puzzleBook();
@@ -875,11 +1046,111 @@ const animation=(()=>{
     if(id==='oscar'){lamps([[688,242]],115,.33);snow(106,0,145,192,42,1.6);burst(211,42,49,.33,gold);}
   }
 
+    // Anatomical landmarks in local 390x573 cel coordinates.
+  // Rest, attention and gesture are three independently rendered poses.
+  const faces={
+    tom:    [[158,105,200,98,188,144],[160,104,202,95,190,145],15,3.8],
+    grey:   [[181,85,225,93,193,137],[187,87,233,97,197,141],16,2.4],
+    park:   [[164,134,211,128,195,178],[171,136,216,128,203,181],13,3.4],
+    waiter: [[158,100,203,92,190,140],[155,102,199,90,190,140],15,2.6],
+    holly:  [[150,111,194,100,185,152],[157,109,202,96,194,151],14,3.2],
+    nick:   [[172,151,217,150,198,198],[180,149,225,143,211,193],16,3.5],
+    oscar:  [[158,93,198,85,186,130],[152,92,191,82,184,129],13,2.7],
+    ivy:    [[162,120,206,111,192,163],[169,119,211,108,204,163],13,3.1]
+  };
+  let star=null;
+  function castScene(host){
+    const p=witness(host.dataset.actor);
+    if(!p)return;
+    const sheet=host.querySelector('.atlas'),close=host.classList.contains('closeup');
+    const me=star={p,host,sheet,close,since:t,hover:false,offset:p.id.charCodeAt(1)*.52};
+    const redraw=()=>{if(me===star)draw();};
+    const hit=host.querySelector('.actor-hit');
+    if(hit){
+      for(const type of ['pointerenter','focus'])hit.addEventListener(type,()=>{me.hover=true;redraw();});
+      for(const type of ['pointerleave','blur'])hit.addEventListener(type,()=>{me.hover=false;redraw();});
+    }
+    sheet.addEventListener('load',redraw,{once:true});
+    sheet.addEventListener('error',()=>{
+      if(me!==star)return;
+      if(close)host.querySelector('.plate').src='art/'+p.id+'-idle.webp';
+      else host.classList.add('no-sprite');
+    },{once:true});
+  }
+  function eyelid(x,y,angle,progress){
+    // Pivot a small shaded lid down over each eye, following its own head angle.
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+    const depth=10*progress;
+    const tone=ctx.createLinearGradient(0,-6,0,6);
+    tone.addColorStop(0,'#80503c');tone.addColorStop(.68,'#b67a5e');tone.addColorStop(1,'#774335');
+    ctx.fillStyle=tone;ctx.beginPath();
+    ctx.moveTo(-10,0);ctx.quadraticCurveTo(0,-10,10,0);
+    ctx.quadraticCurveTo(0,-9+depth*1.72,-10,0);ctx.fill();
+    ctx.strokeStyle='#39201b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-10,0);
+    ctx.quadraticCurveTo(0,-9+depth*1.72,10,0);ctx.stroke();ctx.restore();
+  }
+  function actFace(p,cel,sec,voice){
+    const f=faces[p.id], [a,b,c,d,x,y]=f[cel-1],axis=Math.atan2(d-b,c-a);
+    const moment=(sec+star.offset%1.8)%4.18,blink=Math.max(0,1-Math.abs(moment-2.14)/.098,1-Math.abs(moment-.164)/.073);
+    if(blink>0){
+      eyelid(a,b,axis,Math.min(blink*1.65,1));eyelid(c,d,axis,Math.min(blink*1.65,1));
+    }
+    if(!voice||cel!==2)return;
+    // The talking cel already has an open mouth. Close it on rests and consonants,
+    // leaving the individual lip shape and highlights intact between them.
+    const gap=f[3],w=f[2];
+    const sound=sin(26*sec+star.offset)+.46*sin(13.2*sec)+.41*sin(37.8*sec);
+    const closed=Math.max(0,Math.min(1,.24-sound*.85));
+    if(closed<.05)return;
+    ctx.save();ctx.translate(x,y);ctx.rotate(axis);
+    ctx.globalAlpha=closed;
+    const lip=ctx.createLinearGradient(0,-gap-1,0,gap+2);
+    lip.addColorStop(0,'#784033');lip.addColorStop(.38,'#4e251c');
+    lip.addColorStop(.55,'#54251d');lip.addColorStop(.78,'#ac6250');lip.addColorStop(1,'#9b5b4b');
+    ctx.fillStyle=lip;ctx.beginPath();
+    ctx.moveTo(-w,0);ctx.bezierCurveTo(-w*.54,-gap*1.6,-4,-gap,0,-gap);
+    ctx.quadraticCurveTo(w*.37,-gap*1.5,w,0);
+    ctx.quadraticCurveTo(0,gap*2.7,-w,0);ctx.fill();
+    line(-w+1,0,w-1,0,'43,17,14',.8,1.3);
+    ctx.restore();
+  }
+  function perform(){
+    const {host,p,sheet,close,since,hover}=star;
+    if(!sheet.naturalWidth||!sheet.complete)return;
+    const elapsed=t-since,still=paused(),phase=elapsed%(8.5+star.offset%2.1);
+    const speech=close&&host.classList.contains('speaking')&&!still;
+    const passed=speech?(performance.now()-host.cue.began)/1000:0;
+    let cel=1;
+    if(!still){
+      if(close){
+        if(pending)cel=0;
+        else if(speech)cel=(passed>.94&&passed<1.17)||(passed>2.65&&passed<3.02)?1:2;
+        else if(phase>6.48&&phase<7.7)cel=0;
+      }else if(!hover){
+        cel=phase<1.05||phase>7.23?0:elapsed>1.63&&elapsed<3.87?2:1;
+      }
+    }
+    const height=close?(p.id==='nick'?648:675):p.height*5.12;
+    const center=close?384:p.anchor*7.68;
+    const top=close?1:512-height+14;
+    const scale=height/573;
+    ctx.save();
+    // Gentle vertical displacement from breathing, with a fixed unscaled silhouette.
+    const breath=still?0:1.55*sin(elapsed*1.94+star.offset)+.29*sin(4*elapsed);
+    ctx.translate(center-195*scale,top+breath);ctx.scale(scale,scale);
+    ctx.drawImage(sheet,cel*390,0,390,573,0,0,390,573);
+    if(!still&&cel>0)actFace(p,cel,elapsed,speech||!close);
+    ctx.restore();
+  }
+
   function draw(){
     if(!surface||!surface.isConnected)return;
     ctx.setTransform(surface.width/768,0,0,surface.height/512,0,0);
     ctx.clearRect(0,0,768,512);
-    ctx.save();illustrate(id);ctx.restore();
+    ctx.save();
+    if(surface.parentElement.classList.contains('closeup'))ctx.globalAlpha=.56;
+    illustrate(id);ctx.restore();
+    if(star)perform();
     if(paintLens)paintLens();
   }
   function frame(now){
@@ -903,9 +1174,10 @@ const animation=(()=>{
   function sync(){
     const next=(modal||app).querySelector('canvas.life');
     if(next!==surface){
-      observer?.disconnect();visible=true;surface=next;paintLens=surface?.lensFn||null;
+      observer?.disconnect();star=null;visible=true;surface=next;paintLens=surface?.lensFn||null;
       if(surface){
         ctx=surface.getContext('2d');id=surface.parentElement.dataset.scene;
+        castScene(surface.parentElement);
         if('IntersectionObserver' in window){
           observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;resume();});
           observer.observe(surface);
@@ -917,13 +1189,13 @@ const animation=(()=>{
   }
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('resize',size);
-  return {sync,setLens(fn){if(surface)surface.lensFn=fn;paintLens=fn;fn?.();}};
+  return {sync,draw,setLens(fn){if(surface)surface.lensFn=fn;paintLens=fn;fn?.();}};
 })();
-function respond(id){
-  const node=app.querySelector(`[data-scene="${id}"]`);
+function respond(id,duration){
+  const node=app.querySelector('.scene.closeup');
   if(!node||paused())return;
-  node.classList.add('speaking');
-  setTimeout(()=>node.classList.remove('speaking'),3400);
+  node.classList.add('speaking');node.cue={began:performance.now(),duration};
+  animation.draw();
 }
 function bindScene(){
   const scene=app.querySelector('.visual .scene');
@@ -958,11 +1230,11 @@ function bindScene(){
     examining=!examining;glass.hidden=!examining;
     scene.classList.toggle('examining',examining);toggle.setAttribute('aria-pressed',examining);
     guide.textContent=examining?(touch?'Ведите пальцем':'Ведите лупой'):'Ищите предметы';
-    animation.setLens(examining?paint:null);
+    animation.setLens(examining?paint:null);animation.draw();
   });
   points.addEventListener('click',()=>{
     if(examining)toggle.click();
-    points.setAttribute('aria-pressed',scene.classList.toggle('marked'));
+    points.setAttribute('aria-pressed',scene.classList.toggle('marked'));animation.draw();
   });
   base.addEventListener('load',paint);
   scene.addEventListener('pointermove',over);
@@ -971,8 +1243,8 @@ function bindScene(){
   });
   for(const button of scene.querySelectorAll('.hs')){
     const associated=app.querySelector(`.choice[data-spot="${button.dataset.spot}"]`);
-    for(const ev of ['mouseenter','focus'])associated.addEventListener(ev,()=>button.classList.add('preview'));
-    for(const ev of ['mouseleave','blur'])associated.addEventListener(ev,()=>button.classList.remove('preview'));
+    for(const ev of ['mouseenter','focus'])associated.addEventListener(ev,()=>{button.classList.add('preview');animation.draw()});
+    for(const ev of ['mouseleave','blur'])associated.addEventListener(ev,()=>{button.classList.remove('preview');animation.draw()});
   }
 }
 
