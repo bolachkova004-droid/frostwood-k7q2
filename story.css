@@ -442,3 +442,30 @@ button.choice.follow{width:100%;margin-top:6px;padding:8px;gap:10px;font-size:15
 .gloss-line{position:absolute;right:4px;top:31px;display:grid;place-items:center;min-width:36px;min-height:32px;color:var(--quiet)}
 .gloss-line[aria-expanded=true]{color:var(--gold)}
 .speech-box .ru{margin:5px 0}
+.difficulty{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--quiet);margin:8px 0 15px;gap:4px 8px}
+.difficulty button{min-height:36px;font-size:14px;color:var(--blue);border:1px solid var(--brass);padding:5px 9px;border-radius:4px}
+.difficulty button[aria-pressed=true]{background:var(--glint);color:#152223}
+a.after-six{font:500 15px var(--sans);color:var(--glint);text-decoration:none;padding-top:8px}
+.expert .slip{font:600 15px/1.5 monospace;padding:8px;background:#eddab8;color:#2f2118;width:fit-content;margin:0 auto 9px;box-shadow:0 2px 6px #000b}
+.expert .digits{margin-top:10px}
+.expert .wiring{grid-template-columns:repeat(4,1fr);width:min(86%,260px)}
+.expert .wiring::before{top:calc(12.5% - 6px)}
+.expert .wiring::after{top:calc(87.5% - 6px)}
+.expert .snowfield{grid-template-columns:repeat(5,1fr);width:min(100%,252px);max-width:100%}
+.expert .snowfield button{font-size:16px;min-height:0}
+.expert .stitch,.expert .sequ{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:auto;width:min(100%,270px)}
+.expert .stitch button{background:#591928;aspect-ratio:1;border:1px dashed #d3926f;font-size:24px}
+.expert .stitch [aria-pressed=true]{background:#e8bc78;color:#753121}
+.expert .sequ{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,350px)}
+.expert .sequ button{display:grid;place-items:center;grid-template-rows:20px 46px 24px;min-width:0;font:500 30px var(--sans);padding:2px}
+.expert .sequ small{font-size:clamp(10px,2.95vw,13px)}
+.expert .tube{height:44px}
+.expert .rowctrl{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.expert .rowctrl button{font-size:14px;min-width:42%;padding:5px}
+.expert .postcard,.modelpic{width:min(100%,294px);aspect-ratio:1;margin:auto;background:#0e1518}
+.expert .postcard span,.modelpic{background-image:url(art/title.webp);background-repeat:no-repeat;background-size:cover;background-position:center}
+.expert .postcard span{background-size:300% 300%;display:grid;place-items:center}
+.modelpic{background-size:100% 100%}
+.expert .postcard b{padding:3px 8px;background:#07141dda;border-radius:3px}
+.expert :is(.postcard,.sequ) [aria-pressed=true]{outline:3px solid #ffc159;outline-offset:-4px;position:relative;z-index:2}
+.puzzle .hint p{margin:5px 0}

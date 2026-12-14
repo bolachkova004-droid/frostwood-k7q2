@@ -167,9 +167,11 @@ function cover(){
     </div>
     <div class="reading">
       <div class="lang" aria-label="Язык игры">${['en','ru'].map((lang,i)=>`<button aria-pressed="${S.lang===lang}" data-lang="${lang}">${i?'Русский':'English'} <small>${i?'детектив':D.level.replace('English ','')}</small></button>`).join('')}</div>
-      <div class="meta">${icon("clock",15)} ${esc(D.length)} <b></b> ${RU()?'3 подозреваемых':'Перевод по нажатию на слово'}</div>
+      <div class="meta">${icon("clock",15)} ${S.classic?esc(D.length):'7 сложных задач'} <b></b> ${RU()?'3 подозреваемых':'Перевод по нажатию на слово'}</div>
       <div class="intro">${block(D.intro.en,D.intro.ru)}</div>
+      <div class="difficulty">Задачи <button data-hard aria-pressed="${!S.classic}">Детектив</button><button data-classic aria-pressed="${!!S.classic}">Классика</button></div>
       <button class="cta" data-start>${label} ${icon('right',22)}</button>
+      <a class="reset after-six" href="${D.clock?'../empty-frame/after-six/':'after-six/'}">Ещё в Iris School · After Six ↗</a>
       ${S.started?`<button class="reset" data-reset>${icon('reset',16)} Начать заново</button>`:''}
     </div>
   </section>`;
@@ -524,6 +526,7 @@ function confirmReset(){
 const LOCK_SVG=`<svg class="lock" viewBox="0 0 56 64"><path class="sh" d="M16 30 V20 a12 12 0 0 1 24 0 V30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="8" y="28" width="40" height="32" rx="7" fill="var(--accent)"/><circle cx="28" cy="42" r="4" fill="var(--paper)"/><rect x="26.5" y="44" width="3" height="8" rx="1.5" fill="var(--paper)"/></svg>`;
 
 function askLock(room,s,practice=false){
+  if(!S.classic)return advanced(room,s,practice);
   const L=RU()&&s.lock.ru?s.lock.ru:s.lock;
   showModal(`<div class="info challenge">${LOCK_SVG}<h2 id="dialogueTitle">Замок</h2>
     <p class="txt">${RU()?esc(L.q):gloss(L.q)}</p><div class="choices">${L.opts.map((o,i)=>`<button class="choice opt" data-answer="${i}">${esc(o)}</button>`).join('')}</div><p class="hint" role="status" hidden></p></div>`);
@@ -629,6 +632,7 @@ document.addEventListener('click',e=>{
     const ru=b.nextElementSibling;ru.hidden=!ru.hidden;
     b.setAttribute('aria-expanded',!ru.hidden);return;
   }
+  if('hard' in d||'classic' in d){S.classic='classic' in d;save();render(false);return;}
   if(d.lang){S.lang=d.lang;save();snd('tap');render(false);return;}
   if('motion' in d){S.paused=!paused();save();updateTools();toast(paused()?'Анимация остановлена':'Анимация включена');return;}
   if('mute' in d){S.mute=!S.mute;save();updateTools();if(!S.mute)snd('tap');return;}
@@ -636,7 +640,7 @@ document.addEventListener('click',e=>{
   if('reset' in d)return confirmReset();
   if('confirm' in d){
     const {lang,mute,paused:hold}=S;
-    S=Object.assign(fresh(),{lang,mute,paused:hold});
+    S=Object.assign(fresh(),{lang,mute,paused:hold,classic:S.classic});
     pending=null;proof=[];selecting='';lastPlus=0;save();return go('title');
   }
   if('judge' in d)return judge();
@@ -723,7 +727,7 @@ function puzzleLink(){
 }
 function puzzleBook(won=''){
   const rows=D.places.flatMap(l=>l.spots.filter(isPuzzle).map(s=>({l,s})));
-  const title=s=>esc(puzzles[s.id]?.name||lbl(s));
+  const title=s=>esc(!S.classic?hard[s.id][0]:puzzles[s.id]?.name||lbl(s));
   const solved=won?rows.find(row=>row.s.id===won).s:null;
   showModal(`<div class="info"><h2 id="dialogueTitle">Головоломки</h2>
     ${solved?`<p class="success" role="status">${icon('check',18)} «${title(solved)}» — верно!</p>`:''}
@@ -734,6 +738,7 @@ function puzzleBook(won=''){
     }).join('')}</div></div>`);
 }
 function challenge(l,s,practice=false){
+  if(!S.classic)return advanced(l,s,practice);
   const cfg=puzzles[s.id], kind=cfg.kind;
   let state=[...(practice?cfg.start:S.parts?.[s.id]||cfg.start)], prev=-1;
   const waiting=!practice&&cfg.item&&!S.opened.includes(cfg.item);
@@ -838,6 +843,159 @@ function challenge(l,s,practice=false){
     if(!practice){(S.parts??={})[s.id]=state;save();}
     draw(data.key);
   });
+}
+// Challenge mode has its own persistent state. Practice never writes to the case.
+const series=n=>Array.from({length:n},(_,i)=>i);
+const diff=(a,b,w)=>Math.abs(a%w-b%w)+Math.abs(Math.floor(a/w)-Math.floor(b/w));
+const turnGrid=(a,i)=>a.map((v,j)=>diff(i,j,4)<=1?1-v:v);
+const snow=[13,23,11,16,10];
+const slideSteps=[7,4,3,6,7,8,5,4,1,0,3,4,7,6,3,0,1,4,5,8];
+function swapAt(a,i,j){[a[i],a[j]]=[a[j],a[i]];return a}
+const hard={
+ ticket:['Негатив на билете','Rebuild the museum photo. The pieces have been mixed up AND turned.','Восстановите фотографию музея. Фрагменты перепутаны и повёрнуты.',[5,7,2,8,4,1,6,0,3,1,2,3,2,1,3,1,2,3],
+ ['Сначала соберите верхний ряд с небом. Одиночное нажатие поворачивает фрагмент.','При выборе «Обмен» рамка выделяет первый фрагмент. Сложите углы по силуэту здания.','Нажмите «Образец», чтобы свериться с целой фотографией. После проверки увидите число верно поставленных фрагментов.']],
+ frame:['Время на тайнике','Your ticket says 17:05. The desk clock was 9 minutes fast when it printed the ticket. The door opened 18 minutes later. The lock clock is 6 minutes slow. Enter its time when the door opened.','На билете 17:05. При печати билета часы кассы спешили на 9 минут. Через 18 минут открылась дверь. Часы замка отстают на 6 минут. Что они показывали в момент открытия?',[],
+ ['Приведите показания кассы к настоящему времени.','Билет напечатали в 16:56. Отсчитайте от этой минуты 18 минут вперёд.','Дверь открылась в 17:14. Для часов замка вычтите ещё 6 минут.']],
+ cam:['Щиток камер','Turn the cables to power all 16 units from the top left. The bottom right must feed the monitor. No loose ends.','Проведите ток от верхнего левого входа ко всем 16 секциям и до экрана справа внизу. У проводов не должно остаться свободных концов.',[1,2,3,1,2,3,3,1,3,1,3,2,3,1,2,1],
+ ['Начните с углов. Провода не могут уходить за край, кроме входа и выхода.','Верхний левый узел направьте влево, вправо и вниз. Верхний правый должен смотреть вниз и влево.','Слева в нижнем ряду сигнал идёт вверх и вправо. Все четыре провода центрального квадрата сверьте по соседям.']],
+ drawer:['Код журнала','Four different digits. Each row gives two exact counts. First, correct digits in the right place. Second, correct digits in the wrong place.','Четыре разные цифры. Справа от каждой попытки два точных числа. Первое — сколько цифр на своём месте, второе — сколько есть в коде, но стоят не там.',[],
+ ['В строках 5249 и 7142 две цифры на своих местах. Сравните их третьи позиции.','Если четвёрки нет, в 5249 подходят три цифры из 5, 2, 9. Но в 7142 тогда должны подойти ещё 7 или 1. Проверьте это по остальным строкам.','На третьем месте 4. В 9407 подходит только она. Строка 7142 даёт последнюю цифру 2, а 5249 — первую 5.']],
+ receipt:['Пропавшие цены','Table 3 had two teas and two cakes. They paid with £10. Work out prices from the other bills. Enter the change in pence, using three digits.','За столиком 3 заказали два чая и два куска торта. Заплатили купюрой в 10 фунтов. Восстановите цены по другим чекам. Введите сдачу в пенсах тремя цифрами.',[],
+ ['Цены одинаковы на всех чеках. Сложите первый и третий чеки.','Во втором чеке на один кофе больше, чем в первом и третьем вместе.','Кофе стоит 225 пенсов. Найдите стоимость чая и торта, затем вычтите их удвоенную сумму из 1000.']],
+ tube:['Палитра реставратора','White sits just after red. Blue is three places to the right of gold. Green touches violet and comes after white. One tube is between white and violet. Red comes before gold.','Белый сразу за красным. Синий на три позиции правее золотого. Зелёный рядом с фиолетовым и правее белого. Между белым и фиолетовым один тюбик. Красный левее золотого.',[3,5,4,0,1,2],
+ ['Обе пары «красный, белый» и «зелёный, фиолетовый» занимают по два соседних места.','До золотого обязаны поместиться красный и белый, а после него ещё три тюбика.','Золотой в третьей ячейке, синий в шестой. Посчитайте расстояние от белого до фиолетового.']],
+ bag:['Двойная защёлка','Set the wheels to 7 · 1 · 4 · 8. Each wheel also turns the one to its right. The last wheel turns the FIRST wheel too. You have 12 clicks.','Выставьте 7 · 1 · 4 · 8. Каждый диск двигает и соседний справа. Последний двигает первый. Всего 12 щелчков.',[2,5,0,5,0],
+ ['Запишите, сколько шагов не хватает каждому диску. После 9 идёт 0.','Дискам нужно 5, 6, 4 и 3 шага. Каждый щелчок даёт два шага. Понадобится ровно девять нажатий.','Попробуйте нажать на первый диск три раза. Доведите второй до 1, потом третий до 4, закончите четвёртым.']],
+ box:['Шесть печатей','The snowflake is two places to the right of the key. The star comes just after the moon. The tree and moon have two symbols between them. The bell comes before the key.','Снежинка на две позиции правее ключа. Звезда сразу после луны. Между ёлкой и луной два знака. Колокол левее ключа.',[4,5,2,1,3,0],
+ ['Рассмотрите луну и звезду как один блок. Мысленно оставьте одно свободное место между ключом и снежинкой.','Ключ не может быть первым. Если он второй, проверьте, где останется место для луны, звезды и ёлки.','Луна на втором месте. Ключ стоит четвёртым. Теперь найдите ёлку по расстоянию до луны.']],
+ view:['Следы за окном','Walk on all 25 squares once, from H to S. Visit A, B, C, D, E in that order. Move up, down, left or right.','Пройдите от отеля H до сарая S через все 25 клеток ровно по разу. Буквы A, B, C, D, E посетите строго по порядку. Ходите по сторонам клеток.',[20],
+ ['Зарезервируйте верхний ряд для финиша. В правый нижний угол придётся попасть сразу после B.','Из H два шага вправо, два вверх, один вправо. От A спускайтесь к B.','После B поверните вправо, сделайте три шага вверх, три влево. Теперь можно спуститься к C и D.']],
+ oven:['Две партии','The kitchen clock is 8 minutes fast. It showed 23:38 when the second tray came out. There was a 10-minute break between trays. Both trays took the same time. Total baking time without the break was 40 minutes. When did the first tray go in? Use real time.','Часы кухни спешат на 8 минут. Они показывали 23:38, когда вынули второй противень. Между партиями перерыв 10 минут. На две равные партии без перерыва ушло 40 минут выпечки. Введите настоящее время начала первой партии.',[],
+ ['Кухонные часы показывают более позднее время. Сначала найдите реальное время конца работы.','Второй противень вынули в 23:30. Сколько времени заняли обе партии вместе с перерывом?','От 23:30 отсчитайте назад 20 минут, потом перерыв и ещё одну партию.']],
+ phone:['Памятка владельца','Four different digits A B C D. A is two more than B. B and C add up to five. D is A plus C. All four add up to seventeen.','Четыре разные цифры A B C D. Число A на два больше B. В сумме B и C дают пять. D равно A плюс C. Все четыре в сумме дают семнадцать.',[],
+ ['Найдите D, заменив A выражением через B.','D = B + 2 + C. Поскольку B + C = 5, последняя цифра равна 7.','Из 17 вычтите 7 и сумму B с C. Это первая цифра. Вторая на два меньше.']],
+ notes:['Страница рукописи','Slide a piece into the empty space. Finish the hotel picture with the gap in the bottom right corner.','Передвигайте фрагменты на свободное место. Соберите вид отеля. Пустая ячейка должна остаться внизу справа.',slideSteps.reduce((a,i)=>swapAt(a,a.indexOf(8),i),series(9)),
+ ['Сначала соберите верхнюю полосу, потом левый край. Не пытайтесь поставить нижний ряд раньше верхнего.','Нажмите «Номера», чтобы увидеть порядок фрагментов. Пустая ячейка заменяет девятый.','После сброса ведите пустую клетку вверх, влево, вверх, влево, вниз, вниз, вправо, вверх, влево, вверх. Затем вправо, вниз, вправо, вниз, влево, влево, вверх, вправо, вниз, вправо.']],
+ cocoa:['Ночная волна','Station A is at 92.4 FM. Station B is at 105.0 FM. Split the gap into three equal steps. The concert is two steps above A. This old dial shows 0.7 more than the true frequency. Enter all four digits on the dial.','Станции A и B вещают на 92,4 и 105,0 МГц. Разделите расстояние на три равных шага. Концерт на два шага выше A. Старая шкала завышает частоту на 0,7 МГц. Введите четыре цифры показаний шкалы.',[],
+ ['Сначала найдите разность двух частот.','Один шаг равен 4,2 МГц. От A нужно пройти два шага.','Концерт идёт на 100,8 МГц. Добавьте погрешность шкалы. Запятую вводить не нужно.']],
+ scarf:['Плетёный узор','Turn every stitch gold. Each tap flips one stitch and its neighbours above, below, left and right. No diagonals.','Сделайте все стежки золотыми. Нажатие меняет цвет самого стежка и его соседей сверху, снизу, слева и справа. Диагонали не затрагиваются.',[0,2,5,7,10,12,13].reduce(turnGrid,series(16).fill(1)),
+ ['Два нажатия на один стежок отменяют друг друга. Порядок нажатий не имеет значения.','После сброса нажмите первый и третий стежки верхнего ряда. Теперь работайте со вторым рядом.','В каждом следующем ряду нажимайте только под тёмными стежками предыдущего ряда. Не возвращайтесь вверх.']]
+};
+function cameras(a){
+ const net=series(16).map(()=>[]);
+ net[0].push(3);net[15].push(1);
+ for(const [x,y] of [[0,1],[0,4],[1,2],[2,3],[3,7],[4,5],[4,8],[5,9],[6,7],[6,10],[7,11],[8,12],[12,13],[13,14],[14,15]]){
+   const d=y-x===4?2:1;net[x].push(d);net[y].push((d+2)%4);
+ }
+ const paths=net.map((p,i)=>p.map(n=>(n+a[i])%4)), on=new Set();
+ if(paths[0].includes(3))on.add(0);
+ for(const i of on)for(const d of paths[i]){
+   const j=i+[-4,1,4,-1][d];
+   if(diff(i,j,4)===1&&paths[j]?.includes((d+2)%4))on.add(j)
+ }
+ return {paths,on,done:on.size===16&&paths[15].includes(1)};
+}
+function advanced(l,s,practice=false){
+ const id=s.id,[title,en,ru,init,hints]=hard[id];
+ if(id==='frame'&&!practice&&!S.opened.includes('ticket')){
+   showModal('<div class="info"><h2 id="dialogueTitle">'+title+'</h2><p class="hint">Часы кассы связаны с замком. Найдите билет на полу в галерее.</p><button class="cta" data-close>Вернуться к поиску</button></div>','puzzle');return;
+ }
+ const part=practice?null:S.expert?.[id];
+ let a=[...(part?.a||init)],n=part?.n||0,pick=-1,mode=false,guide=false;
+ const code={frame:'1708',receipt:'110',drawer:'5842',oven:'2240',phone:'5327',cocoa:'1015',bag:'7148',box:'204513',tube:'025431'}[id];
+ const label={frame:'HH MM',receipt:'p',oven:'HH MM',phone:'A B C D',drawer:'PIN',cocoa:'FM'};
+ const clue={drawer:'5249　 2 · 1<br>4210　 0 · 2<br>9407　 0 · 1<br>7142　 2 · 0<br>8014　 0 · 2',receipt:RU()?'Чай + кофе　410 p<br>Чай + торт + 3 кофе　1120 p<br>Кофе + торт　485 p':'Tea + coffee　410 p<br>Tea + cake + 3 coffees　1120 p<br>Coffee + cake　485 p',cocoa:'A　92.4　 ┃　 B　105.0',frame:'BELLWOOD　 17:05',phone:'A B C D　 ◆　 Σ 17',oven:'23:38　 ◷　 +08'};
+ const entries=id==='tube'?(RU()?['Красный','Синий','Белый','Зелёный','Фиолетовый','Золотой']:['Red','Blue','White','Green','Violet','Gold']):(RU()?['Луна','Ёлка','Колокол','Снежинка','Звезда','Ключ']:['Moon','Tree','Bell','Snowflake','Star','Key']);
+ showModal(`<div class="info"><div class="kicker">${practice?'Повтор':'Детектив'} · ${esc(pname(l))}</div><h2 id="dialogueTitle">${title}</h2><p class="txt" lang="${S.lang}">${RU()?ru:en}</p>
+ ${RU()?'':'<button class="rub" data-ru aria-expanded="false">Перевод</button><p class="ru" hidden>'+ru+'</p>'}
+ <div class="board expert"></div><p class="instruction"></p><div class="assist"><button data-phelp></button><button data-prestart>↺ Сбросить</button></div>
+ <div class="hint" hidden></div><p class="feedback" aria-live="polite" hidden></p><button class="cta" data-check>Проверить ${icon('right',17)}</button></div>`,'puzzle');
+ const q=k=>modal.querySelector(k),board=q('.board'),feed=q('.feedback'),hint=q('.hint');
+ const key=(i,body,name,attrs='')=>`<button data-key="${i}" aria-label="${name}" ${attrs}>${body}</button>`;
+ const grid=(count,fn)=>series(count).map(fn).join('');
+ const emit=(msg)=>{feed.textContent=msg;feed.hidden=false;snd('bad')};
+ function draw(){
+  let html='',msg='';
+  if(id==='ticket'||id==='notes'){
+   const ticket=id==='ticket';
+   html=`<div class="rowctrl">${ticket?key(10,mode?'Обмен ⇄':'Поворот ↻','Сменить режим'):key(10,mode?'Без номеров':'Номера','Показать номера')}${key(11,guide?'Скрыть':'Образец','Сверить фотографию')}</div>`+
+   (guide?'<div class="modelpic"></div>':'<div class="postcard">'+grid(9,i=>{
+     let v=a[i];return key(i,!ticket&&v===8?'':`<span style="background-position:${50*(v%3)}% ${50*Math.floor(v/3)}%;transform:rotate(${(a[i+9]||0)*90}deg)">${!ticket&&mode?'<b>'+(v+1)+'</b>':''}</span>`,'Фрагмент '+(i+1),'aria-pressed="'+(pick===i)+'"')
+   })+'</div>');
+   msg=guide?'Запомните детали и скройте образец.':ticket?(mode?'Выберите два фрагмента для обмена. Режим меняется кнопкой «Обмен».':'Нажмите на фрагмент для поворота. Кнопка «Поворот» переключит на обмен.'):'Нажмите на фрагмент рядом с пропуском.';
+  }else if(id==='cam'){
+   const c=cameras(a),ends=['30 0','60 30','30 60','0 30'];
+   html='<div class="wiring">'+grid(16,i=>key(i,'<svg viewBox="0 0 60 60"><path d="'+c.paths[i].map(d=>'M30 30 L'+ends[d]).join(' ')+'" stroke="currentColor" stroke-width="6"/><circle cx="30" cy="30" r="6" fill="currentColor"/></svg>','Секция '+(i+1),c.on.has(i)?'class="powered"':''))+'</div>';
+   msg='Поворачивайте секции. Подключено '+c.on.size+' из 16.';
+  }else if(id==='scarf'){
+   html='<div class="stitch">'+grid(16,i=>key(i,a[i]?'✦':'◇','Стежок '+(i+1),'aria-pressed="'+!!a[i]+'"'))+'</div>';msg='Золотых стежков '+a.filter(Boolean).length+' из 16.';
+  }else if(id==='view'){
+   html='<div class="snowfield">'+grid(25,i=>{
+    const ix=a.indexOf(i),t=i===20?'H':i===4?'S':snow.includes(i)?'ABCDE'[snow.indexOf(i)]:ix>=0?ix+1:'·';
+    return key(i,t,'Клетка '+(i+1),'class="'+(ix<0?'':ix===a.length-1?'here':'passed')+'"')
+   })+'</div>';msg='Пройдено '+a.length+' из 25. Нажмите на последнюю клетку для отмены шага.';
+  }else if(id==='box'||id==='tube'){
+   html='<div class="sequ">'+a.map((v,i)=>key(i,'<small>'+(i+1)+'</small>'+(id==='tube'?'<i class="tube" style="--paint:'+['red','#347ceb','white','#47bc76','#ab50d5','gold'][v]+'"></i>':v<4?icon(['moon','tree','bell','snowflake'][v],34):v===4?'★':'⚿')+'<small>'+entries[v]+'</small>',entries[v],'aria-pressed="'+(pick===i)+'"')).join('')+'</div>';
+   msg='Меняйте местами два предмета. Считайте слева направо по номерам.';
+  }else if(id==='bag'){
+   html='<div class="discs">'+grid(4,i=>key(i,a[i],'Диск '+(i+1)))+'</div>';msg='Осталось щелчков — '+(12-a[4])+'.';
+  }else{
+   let str=a.join('').padEnd(code.length,'–');
+   if(['oven','frame','cocoa'].includes(id)){const cut=id==='cocoa'?3:2;str=str.slice(0,cut)+(cut===2?':':'.')+str.slice(cut)}
+   html='<div class="slip">'+clue[id]+'</div><output>'+label[id]+'　'+str+'</output><div class="digits">'+grid(10,i=>key((i+1)%10,(i+1)%10,(i+1)%10))+key(10,'⌫','Стереть')+'</div>';
+   msg=id==='receipt'?'Введите сдачу в пенсах.':id==='cocoa'?'Введите частоту с точностью до десятых.':id==='oven'||id==='frame'?'Введите время в 24-часовом формате.':'Введите четыре цифры.';
+  }
+  board.innerHTML=html;q('.instruction').textContent=msg;
+  q('[data-phelp]').textContent=n===3?'Подсказки · 3/3':'Подсказка '+(n+1)+' из 3';
+  hint.innerHTML=hints.slice(0,n).map(t=>'<p>'+t+'</p>').join('');hint.hidden=!n;
+ }
+ const persist=()=>{if(!practice){(S.expert??={})[id]={a,n};save()}};
+ function solved(){
+  if(id==='ticket'||id==='notes')return a.every((v,i)=>v===(i<9?i:0));
+  if(id==='cam')return cameras(a).done;
+  if(id==='scarf')return a.every(Boolean);
+  if(id==='view')return a.length===25&&a[24]===4;
+  return a.slice(0,code.length).join('')===code;
+ }
+ draw();
+ q('.puzzle').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b||!board.isConnected)return;
+  const d=b.dataset;feed.hidden=true;
+  if('check'in d){
+   if(!solved()){
+    if(!practice){S.mistakes++;save()}
+    return emit(id==='ticket'?'На месте и верно повёрнуто '+series(9).filter(i=>a[i]===i&&!a[i+9]).length+' из 9.':'Пока не сходится. Проверьте записи или откройте подсказку.')
+   }
+   snd('open');haptic('success');if(practice)return puzzleBook(id);
+   delete S.expert?.[id];return reveal(l,s)
+  }
+  if('phelp'in d){if(n===3){hint.hidden=!hint.hidden;return}n++}
+  else if('prestart'in d){a=init.slice();pick=-1;guide=mode=false}
+  else if('key'in d){
+   const i=+d.key;
+   if((id==='ticket'||id==='notes')&&i>8){if(i===11)guide=!guide;else mode=!mode;pick=-1}
+   else if(id==='ticket'&&!mode)a[i+9]=(a[i+9]+1)%4;
+   else if(['tube','box','ticket'].includes(id)){
+    if(pick===-1)pick=i;else{swapAt(a,pick,i);if(id==='ticket')swapAt(a,9+pick,9+i);pick=-1}
+   }else if(id==='notes'){if(diff(i,a.indexOf(8),3)===1)swapAt(a,i,a.indexOf(8));else return emit('Можно сдвинуть только соседнюю плитку.')}
+   else if(id==='cam')a[i]=(a[i]+1)%4;
+   else if(id==='scarf')a=turnGrid(a,i);
+   else if(id==='view'){
+    const last=a[a.length-1];
+    if(last===i&&a.length>1)a.pop();
+    else if(diff(last,i,5)!==1||a.includes(i))return emit('Выберите свободную клетку по соседству.')
+    else if(snow.includes(i)&&snow.find(v=>!a.includes(v))!==i)return emit('Проверьте порядок букв.')
+    else if(i===4&&a.length!==24)return emit('Ещё остались следы.')
+    else a.push(i)
+   }else if(id==='bag'){
+    if(a[4]>=12)return emit('Попытка закончилась. Нажмите «Сбросить».');
+    a[4]++;for(const j of [i,(i+1)%4])a[j]=(a[j]+1)%10;
+   }else if(i===10)a.pop();else if(a.length<code.length)a.push(i);
+   snd('tick');haptic('light')
+  }else return;
+  draw();persist();if(d.key!=null)board.querySelector('[data-key="'+d.key+'"]')?.focus({preventScroll:true})
+ });
 }
 
 /* Each setting is authored in the same 768 x 512 camera coordinates as its backdrop.
