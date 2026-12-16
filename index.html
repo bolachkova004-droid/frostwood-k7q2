@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="art/title.webp">
 <link rel="preload" as="font" type="font/woff" crossorigin href="art/cormorant.woff">
 <link rel="stylesheet" href="story.css?v=5dc57e91e6">
-<link rel="stylesheet" href="noir.css?v=ch14">
+<link rel="stylesheet" href="noir.css?v=ch15">
 <script async src="https://telegram.org/js/telegram-web-app.js" id="tgbridge"></script>
 </head>
 <body>
@@ -30,8 +30,8 @@
     "limit": 60
   },
   "intro": {
-    "en": "December 31, 11 p.m. {Snow|снег} is falling on the mountains. At the old Frostwood Hotel everybody is waiting for midnight. Mrs. Holly Winter, the {owner|владелица}, wants to put the Golden Star on the Christmas tree. The star is one hundred years old. But its box is empty! You have one hour. Find the star before the clock {strikes|бьёт} twelve.",
-    "ru": "31 декабря, 23:00. В горах идёт снег. В старом отеле «Фроствуд» все ждут полуночи. Хозяйка, миссис Холли Уинтер, хочет повесить на ёлку Золотую звезду — ей сто лет. Но шкатулка пуста! У вас один час. Найдите звезду, пока часы не пробили двенадцать."
+    "en": "December 31, 11 p.m. Mrs. Winter calls you to the hotel lobby. “My grandson wants to see the star. How do I tell him it’s gone?” In one hour the guests will come down to see it on the tree. Start with the {box|шкатулка} by the window.",
+    "ru": "31 декабря, 23:00. Миссис Уинтер зовёт вас в холл. «Внук так просил показать ему звезду. Как я ему скажу, что она пропала?» Через час гости спустятся к ёлке. Начните со шкатулки у окна."
   },
   "places": [
     {
@@ -48,7 +48,7 @@
           "ru": "Шкатулка открыта. Внутри красный бархат — но звезды нет. На крышке записка: «Открывать только в полночь». Кто-то открыл её раньше.",
           "xy": [
             23,
-            77
+            80
           ],
           "labelRu": "Осмотреть пустую шкатулку"
         },
@@ -62,8 +62,8 @@
             "t": "Мучные следы у ёлки ведут на кухню"
           },
           "xy": [
-            87,
-            74
+            86,
+            85
           ],
           "labelRu": "Проверить подарки"
         },
@@ -101,8 +101,8 @@
             "t": "Ник клал печенье под ёлку — мука от него"
           },
           "xy": [
-            15,
-            80
+            16,
+            82
           ],
           "labelRu": "Посмотреть на печенье"
         },
@@ -116,8 +116,8 @@
             "t": "Ник был на кухне с 22:40 до 23:00"
           },
           "xy": [
-            88,
-            51
+            89,
+            50
           ],
           "labelRu": "Проверить таймер духовки"
         }
@@ -140,8 +140,8 @@
             "t": "Мокрые ботинки со свежим снегом у Оскара"
           },
           "xy": [
-            88,
-            69
+            89,
+            71
           ],
           "labelRu": "Осмотреть ботинки"
         },
@@ -155,8 +155,8 @@
             "t": "Банк требует, чтобы Оскар вернул долг до 1 января"
           },
           "xy": [
-            24,
-            78
+            23,
+            81
           ],
           "labelRu": "Прочитать бумаги"
         },
@@ -191,7 +191,7 @@
           },
           "xy": [
             51,
-            74
+            75
           ],
           "labelRu": "Прочитать сообщение в телефоне"
         }
@@ -207,30 +207,30 @@
         {
           "id": "notes",
           "label": "Read Ivy's notes",
-          "text": "«Chapter 7. How to steal a star. The thief takes it at 23:00 and {hides|прячет} it in the snow…» Strange! But this is only a {novel|роман}… or not?",
-          "ru": "«Глава 7. Как украсть звезду. Вор берёт её в 23:00 и прячет в снегу…» Странно! Но это всего лишь роман… или нет?",
+          "text": "“Chapter 7. How to Steal a Star. The thief hides it in the snow by the shed.” Below it, in blue ink, someone has added “Platform 2”. Ivy’s typewriter only prints in black.",
+          "ru": "«Глава 7. Как украсть звезду. Вор прячет её в снегу у сарая». Внизу синими чернилами дописано «Платформа 2». У машинки Айви только чёрная лента.",
           "ev": {
             "id": "novel",
             "t": "Заметки Айви: «Как украсть звезду»"
           },
           "xy": [
-            37,
-            76
+            32,
+            52
           ],
           "labelRu": "Прочитать заметки Айви"
         },
         {
           "id": "cocoa",
           "label": "Look at the table",
-          "text": "Ivy's {cocoa|какао} is still hot. The radio is on — the New Year concert started at 22:45. Ivy did not leave the room.",
-          "ru": "Какао у Айви ещё горячее. Включено радио — новогодний концерт начался в 22:45. Айви не выходила из комнаты.",
+          "text": "The cocoa is warm. A concert is playing on the radio. It started at 22:45. Did Ivy hear anything during the {break|перерыв}?",
+          "ru": "Какао ещё тёплое. По радио идёт концерт, он начался в 22:45. Что Айви слышала в перерыве?",
           "ev": {
             "id": "radio",
             "t": "Айви слушала радиоконцерт в библиотеке"
           },
           "xy": [
             77,
-            60
+            64
           ],
           "labelRu": "Посмотреть на столик"
         }
@@ -338,8 +338,8 @@
           "needs": [
             "star"
           ],
-          "a": "…All right. I needed money. The bank wants it before tomorrow. I am so sorry, Aunt Holly.",
-          "ru": "…Ладно. Мне нужны были деньги. Банк требует их до завтра. Прости меня, тётя Холли.",
+          "a": "I took it. I needed the money for the bank. I thought I could get it back before next Christmas. How do I tell Aunt Holly?",
+          "ru": "Я взял звезду. Мне нужны были деньги для банка. Думал, к следующему Рождеству выкуплю её обратно. Как мне теперь сказать тёте Холли?",
           "qRu": "Мы нашли звезду в шарфе с буквами O.W.",
           "after": [
             "oscar1"
@@ -432,12 +432,24 @@
           "unless": [
             "oscar4"
           ]
+        },
+        {
+          "k": "9",
+          "q": "Did Black’s daughter write to you?",
+          "qRu": "Вам писала дочь Блэка?",
+          "a": "Yes. “Dad has no money. Don’t give him anything.” I saw it after I hid the star. I was going back for it. Then I saw you.",
+          "ru": "Да. «У папы нет денег. Ничего ему не отдавайте». Я прочёл это, когда уже спрятал звезду. Хотел за ней вернуться. И тут увидел вас.",
+          "after": [
+            "ivy7",
+            "oscar4"
+          ],
+          "short": true
         }
       ],
       "room": "office",
       "nameRu": "Оскар Уинтер",
-      "anchor": 68,
-      "height": 83,
+      "anchor": 60,
+      "height": 87,
       "cues": [
         [
           "+oscar4",
@@ -493,8 +505,8 @@
         {
           "k": "2",
           "q": "I found tracks in the snow. Did you see anyone?",
-          "a": "Yes! Just after eleven I saw a tall man with a {torch|фонарик} near the shed. I think it was Oscar.",
-          "ru": "Да! В начале двенадцатого я видел у сарая высокого мужчину с фонариком. По-моему, это был Оскар.",
+          "a": "Just before eleven, while the cookies were in the oven, I saw a tall man with a {torch|фонарик} near the shed. I think it was Oscar.",
+          "ru": "Без пары минут одиннадцать, пока печенье было в духовке, я видел у сарая высокого мужчину с фонариком. Кажется, Оскара.",
           "ev": {
             "id": "witness",
             "t": "Ник видел высокого мужчину с фонариком у сарая"
@@ -547,12 +559,22 @@
             "nick2",
             "holly4"
           ]
+        },
+        {
+          "k": "6",
+          "q": "Where did you find Ivy’s page?",
+          "qRu": "Где вы нашли страницу Айви?",
+          "a": "Under the phone at reception. A guest was writing on it. He asked me for a taxi to the station. I wrote his name in the book. Ask Mrs. Winter.",
+          "ru": "Под телефоном на стойке. Один гость что-то на ней писал. Попросил заказать такси до вокзала. Я записал фамилию в журнал. Спросите хозяйку.",
+          "after": [
+            "ivy6"
+          ]
         }
       ],
       "room": "kitchen",
       "nameRu": "Ник",
-      "anchor": 56,
-      "height": 84,
+      "anchor": 52,
+      "height": 83,
       "cues": [
         [
           "?5",
@@ -645,12 +667,33 @@
             "ivy3",
             "nick2"
           ]
+        },
+        {
+          "k": "6",
+          "q": "Did you write “Platform 2”?",
+          "qRu": "«Платформа 2» — это вы написали?",
+          "a": "In blue? Never. It gets all over my cuffs. Yesterday I left the page downstairs while I went to get a stamp. Nick brought it back.",
+          "ru": "Синими чернилами? Увольте. Вечно потом манжеты отстирываю. Вчера оставила лист внизу, пока ходила за маркой. Ник мне его вернул.",
+          "after": [
+            "ivy1"
+          ],
+          "short": true
+        },
+        {
+          "k": "7",
+          "q": "Why would Black need two seats?",
+          "qRu": "Зачем Блэку два места?",
+          "a": "He asked me to sign a book for his daughter. She works at the station. Go on, ask Oscar who sent him the first message.",
+          "ru": "Он попросил подписать книгу для дочери. Она работает на вокзале. Спросите-ка Оскара, кто написал ему первым.",
+          "after": [
+            "holly7"
+          ]
         }
       ],
       "room": "library",
       "nameRu": "Айви Фрост",
-      "anchor": 54,
-      "height": 85,
+      "anchor": 50,
+      "height": 81,
       "cues": [
         [
           "?5",
@@ -713,8 +756,8 @@
           "k": "3",
           "q": "The lid says “Open only at midnight”. Who opened it early?",
           "qRu": "На крышке написано «Открывать только в полночь». Кто открыл шкатулку раньше?",
-          "a": "I did, at eleven. The lid felt too light. The {velvet|бархат} was still warm, but the star was gone.",
-          "ru": "Я, в одиннадцать. Крышка показалась слишком лёгкой. Бархат ещё был тёплым, а звезды уже не было.",
+          "a": "I did. Ben asked to see it before bed. When I picked up the box, it felt too light. I sent him up to get his glasses. He doesn’t even wear glasses.",
+          "ru": "Я. Бен хотел на неё посмотреть перед сном. Беру шкатулку, а она совсем лёгкая. Послала его наверх за очками. Представляете, он ведь даже очков не носит.",
           "items": [
             "box"
           ]
@@ -748,12 +791,25 @@
           "after": [
             "oscar4"
           ]
+        },
+        {
+          "k": "7",
+          "q": "Who booked a taxi to the station?",
+          "qRu": "На чьё имя заказано такси до вокзала?",
+          "a": "Black. Two seats, two bags. How odd. He came here alone, with just a little case.",
+          "ru": "Блэк. Два места, две сумки. Странно. Он приехал один, с крошечным чемоданчиком.",
+          "after": [
+            "nick6"
+          ],
+          "needs": [
+            "message"
+          ]
         }
       ],
       "room": "lobby",
       "nameRu": "Миссис Холли Уинтер",
-      "anchor": 44,
-      "height": 79,
+      "anchor": 39,
+      "height": 60,
       "cues": [
         [
           "+holly6",
@@ -801,18 +857,61 @@
       "witness"
     ],
     "wrong": {
-      "nick": "Мучные следы — от печенья для детей, а таймер показывает, что Ник был на кухне.",
-      "ivy": "Заметки Айви — это сюжет романа, а горячее какао и радио говорят, что она не выходила из библиотеки."
+      "nick": "Ник поставил печенье в духовку в 22:40. Пока оно пеклось, он видел, как кто-то шёл к сараю. Сверьте его рассказ со следами в саду.",
+      "ivy": "В рукописи есть место кражи, но её читал и другой человек. Спросите Айви, кому она показывала главу."
     }
   },
   "epilogue": {
-    "en": "At one minute to midnight the Golden Star is back on the tree. Oscar says sorry, and Mrs. Winter helps him with his debt. «Family is more important than gold,» she says. The clock strikes twelve. Happy New Year, detective!",
-    "ru": "За минуту до полуночи Золотая звезда снова на ёлке. Оскар просит прощения, а миссис Уинтер помогает ему с долгом. «Семья важнее золота», — говорит она. Часы бьют двенадцать. С Новым годом, детектив!"
+    "en": "Oscar tells his aunt how he hid the star in his scarf. He wanted to sell it to pay his debt. “Tomorrow we’ll call the bank together,” she says. “Tonight, give me the keys.”",
+    "ru": "Оскар рассказывает тёте, как завернул звезду в шарф. Он хотел продать её, чтобы расплатиться с долгом. «Завтра вместе позвоним в банк. А сегодня отдай мне ключи»."
   },
   "ctaText": "Ещё дела и уроки",
-  "kickerRu": "Канун Нового года · Дело 31/12"
+  "kickerRu": "Канун Нового года · Дело 31/12",
+  "extra": {
+    "en": "Oscar shows you the warning. You call the station. Black’s daughter answers. “Thank goodness. I thought I was too late.”",
+    "ru": "Оскар показывает вам предупреждение. Вы звоните на вокзал. Трубку снимает дочь Блэка. «Слава богу. Я думала, что уже поздно»."
+  },
+  "normal": {
+    "en": "Oscar cancels the meeting. His phone lights up again. This time he hands it to his aunt.",
+    "ru": "Оскар отменяет встречу. Экран снова загорается. На этот раз он передаёт телефон тёте."
+  },
+  "choice": [
+    {
+      "en": "Wake Ben up",
+      "ru": "Разбудить Бена"
+    },
+    {
+      "en": "Let him sleep",
+      "ru": "Дать ему выспаться"
+    }
+  ],
+  "outcomes": [
+    {
+      "en": "Ben comes down in one slipper. His grandmother lifts him up. He puts the star on the tree himself.",
+      "ru": "Бен сбегает вниз в одной тапочке. Бабушка поднимает его на руки. Он сам надевает звезду на макушку ёлки."
+    },
+    {
+      "en": "Holly hangs the star. In the morning Ben finds a warm cookie on his pillow and a note. “Next year it’s your turn.”",
+      "ru": "Холли вешает звезду. Утром Бен находит на подушке тёплое печенье и записку. «В следующем году твоя очередь»."
+    }
+  ],
+  "trail": [
+    "ivy6",
+    "nick6",
+    "holly7",
+    "ivy7",
+    "oscar9"
+  ],
+  "trailName": "Синие чернила",
+  "hints": [
+    "Прочитайте страницу из библиотеки и спросите Айви про кражу.",
+    "Поговорите с Ником.",
+    "Прочитайте сообщение в телефоне Оскара.",
+    "Загляните в библиотеку.",
+    "Узнайте, что Оскар спрятал в шарфе. Добейтесь признания."
+  ]
 }
 </script>
-<script src="game.js?v=ch14"></script>
+<script src="game.js?v=ch15"></script>
 </body>
 </html>
