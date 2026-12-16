@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="art/title.webp">
 <link rel="preload" as="font" type="font/woff" crossorigin href="art/cormorant.woff">
 <link rel="stylesheet" href="story.css?v=5dc57e91e6">
-<link rel="stylesheet" href="noir.css?v=ch15">
+<link rel="stylesheet" href="noir.css?v=ch16">
 <script async src="https://telegram.org/js/telegram-web-app.js" id="tgbridge"></script>
 </head>
 <body>
@@ -30,8 +30,8 @@
     "limit": 60
   },
   "intro": {
-    "en": "December 31, 11 p.m. Mrs. Winter calls you to the hotel lobby. “My grandson wants to see the star. How do I tell him it’s gone?” In one hour the guests will come down to see it on the tree. Start with the {box|шкатулка} by the window.",
-    "ru": "31 декабря, 23:00. Миссис Уинтер зовёт вас в холл. «Внук так просил показать ему звезду. Как я ему скажу, что она пропала?» Через час гости спустятся к ёлке. Начните со шкатулки у окна."
+    "en": "At eleven, Holly Winter calls from the lobby. “I need you downstairs. Bring the key to the garden.” The box that holds the hotel’s Golden Star is empty. Outside, a fresh line of {footprints|следы} leads into the snow. You have until midnight.",
+    "ru": "В одиннадцать звонит Холли Уинтер. «Спуститесь в холл. И захватите ключ от сада». Шкатулка, в которой хранилась Золотая звезда отеля, пуста. За окном по свежему снегу тянется цепочка следов. До полуночи час."
   },
   "places": [
     {
@@ -330,7 +330,12 @@
           ],
           "unless": [
             "oscar4"
-          ]
+          ],
+          "alternate": {
+            "when": "oscarX",
+            "a": "Mira’s father. I thought I could trust him. That was before she called.",
+            "ru": "Отец Миры. Я думал, ему можно доверять. Пока она не позвонила."
+          }
         },
         {
           "k": "4",
@@ -417,7 +422,12 @@
           "beat": [
             "He straightens his tie.",
             "Оскар поправляет галстук."
-          ]
+          ],
+          "alternate": {
+            "when": "oscarX",
+            "a": "Yes. He knew the exact amount I needed. I still don’t know how.",
+            "ru": "Да. Он назвал сумму до последней монеты. До сих пор не понимаю, откуда он знал."
+          }
         },
         {
           "k": "8",
@@ -437,13 +447,25 @@
           "k": "9",
           "q": "Did Black’s daughter write to you?",
           "qRu": "Вам писала дочь Блэка?",
-          "a": "Yes. “Dad has no money. Don’t give him anything.” I saw it after I hid the star. I was going back for it. Then I saw you.",
-          "ru": "Да. «У папы нет денег. Ничего ему не отдавайте». Я прочёл это, когда уже спрятал звезду. Хотел за ней вернуться. И тут увидел вас.",
+          "a": "Yes. “Dad can’t pay you.” I read it after I left the shed. I almost went back for the star. Then I saw your light.",
+          "ru": "Да. «Папе нечем с вами расплатиться». Прочёл, когда вышел из сарая. Чуть было не вернулся за звездой. И тут увидел ваш фонарь.",
           "after": [
             "ivy7",
             "oscar4"
           ],
           "short": true
+        },
+        {
+          "k": "X",
+          "q": "Mira found a ticket in your name. Were you going away?",
+          "qRu": "Мира нашла билет на ваше имя. Вы собирались уехать?",
+          "a": "“I packed a shirt. Just one. Then I heard Ben practising his song in the hall. I put the shirt back.” He takes a small cardboard ticket out of his wallet.",
+          "ru": "«Я сложил рубашку. Одну всего. А потом услышал, как Бен в коридоре репетирует песню. И положил рубашку обратно». Он вынимает из бумажника картонный билет.",
+          "chapter": true,
+          "short": true,
+          "after": [
+            "holly7"
+          ]
         }
       ],
       "room": "office",
@@ -683,8 +705,8 @@
           "k": "7",
           "q": "Why would Black need two seats?",
           "qRu": "Зачем Блэку два места?",
-          "a": "He asked me to sign a book for his daughter. She works at the station. Go on, ask Oscar who sent him the first message.",
-          "ru": "Он попросил подписать книгу для дочери. Она работает на вокзале. Спросите-ка Оскара, кто написал ему первым.",
+          "a": "He asked me to sign a book for his daughter, Mira. She works at the station. Did Oscar show you her message?",
+          "ru": "Он попросил подписать книгу для дочери, Миры. Она работает на вокзале. Оскар вам показывал её сообщение?",
           "after": [
             "holly7"
           ]
@@ -738,8 +760,8 @@
         {
           "k": "1",
           "q": "Tell me about the star.",
-          "a": "My grandfather made it in 1926. Every year at midnight we put it on the tree. It brings {luck|удача} to the hotel.",
-          "ru": "Её сделал мой дед в 1926 году. Каждый год в полночь мы вешаем её на ёлку. Она приносит отелю удачу.",
+          "a": "My grandfather made it in 1926. We put it on the tree at midnight. My grandson Ben asked if he could do it this year. He even brought a little ladder.",
+          "ru": "Дед сделал её в 1926-м. В полночь мы вешаем звезду на ёлку. В этом году внук Бен упросил меня доверить это ему. Даже лесенку притащил.",
           "qRu": "Расскажите о звезде."
         },
         {
@@ -756,8 +778,8 @@
           "k": "3",
           "q": "The lid says “Open only at midnight”. Who opened it early?",
           "qRu": "На крышке написано «Открывать только в полночь». Кто открыл шкатулку раньше?",
-          "a": "I did. Ben asked to see it before bed. When I picked up the box, it felt too light. I sent him up to get his glasses. He doesn’t even wear glasses.",
-          "ru": "Я. Бен хотел на неё посмотреть перед сном. Беру шкатулку, а она совсем лёгкая. Послала его наверх за очками. Представляете, он ведь даже очков не носит.",
+          "a": "I did. My grandson Ben asked to see it before bed. The box felt too light. I sent him upstairs for his glasses. He doesn’t even wear glasses.",
+          "ru": "Я. Мой внук Бен хотел взглянуть на неё перед сном. Беру шкатулку, а она совсем лёгкая. Послала его наверх за очками. Он ведь даже очков не носит.",
           "items": [
             "box"
           ]
@@ -796,8 +818,8 @@
           "k": "7",
           "q": "Who booked a taxi to the station?",
           "qRu": "На чьё имя заказано такси до вокзала?",
-          "a": "Black. Two seats, two bags. How odd. He came here alone, with just a little case.",
-          "ru": "Блэк. Два места, две сумки. Странно. Он приехал один, с крошечным чемоданчиком.",
+          "a": "Black. Two seats, two bags. One small red case has already gone to the station. Mira, the night clerk, just rang about it.",
+          "ru": "Блэк. Два места, две сумки. Красный чемоданчик уже отправили на вокзал. Мира, ночной кассир, как раз звонила насчёт него.",
           "after": [
             "nick6"
           ],
@@ -813,8 +835,8 @@
       "cues": [
         [
           "+holly6",
-          "Come on. It’s almost midnight.",
-          "Идёмте. Скоро полночь."
+          "Is Ben still asleep?",
+          "Бен ещё спит?"
         ],
         [
           "?6",
@@ -868,31 +890,31 @@
   "ctaText": "Ещё дела и уроки",
   "kickerRu": "Канун Нового года · Дело 31/12",
   "extra": {
-    "en": "Oscar shows you the warning. You call the station. Black’s daughter answers. “Thank goodness. I thought I was too late.”",
-    "ru": "Оскар показывает вам предупреждение. Вы звоните на вокзал. Трубку снимает дочь Блэка. «Слава богу. Я думала, что уже поздно»."
+    "en": "The warning on Oscar’s phone came from Mira Black, the night clerk. She calls back to make sure Oscar is safe.",
+    "ru": "Предупреждение Оскару прислала Мира Блэк, ночной кассир. Она перезванивает, чтобы узнать, всё ли с ним в порядке."
   },
   "normal": {
-    "en": "Oscar cancels the meeting. His phone lights up again. This time he hands it to his aunt.",
-    "ru": "Оскар отменяет встречу. Экран снова загорается. На этот раз он передаёт телефон тёте."
+    "en": "A call comes in from the station. “It’s Mira Black. I found my father’s tickets. Is Oscar still with you?”",
+    "ru": "Звонят с вокзала. «Говорит Мира Блэк. Я нашла папины билеты. Оскар ещё у вас?»"
   },
   "choice": [
     {
-      "en": "Wake Ben up",
-      "ru": "Разбудить Бена"
+      "en": "Meet Mira on the platform",
+      "ru": "Встретить Миру на платформе"
     },
     {
-      "en": "Let him sleep",
-      "ru": "Дать ему выспаться"
+      "en": "Stay at the hotel with Ben",
+      "ru": "Остаться в отеле с Беном"
     }
   ],
   "outcomes": [
     {
-      "en": "Ben comes down in one slipper. His grandmother lifts him up. He puts the star on the tree himself.",
-      "ru": "Бен сбегает вниз в одной тапочке. Бабушка поднимает его на руки. Он сам надевает звезду на макушку ёлки."
+      "en": "On the platform a young woman sets down a red case. “I was going to leave it on the train,” she says. You share a flask of hot cocoa while she waits for her father.",
+      "ru": "На платформе девушка ставит на скамью красный чемодан. «Я чуть не отправила его дальше, без хозяина». Вы делитесь с ней горячим какао из термоса. Вместе ждёте её отца."
     },
     {
-      "en": "Holly hangs the star. In the morning Ben finds a warm cookie on his pillow and a note. “Next year it’s your turn.”",
-      "ru": "Холли вешает звезду. Утром Бен находит на подушке тёплое печенье и записку. «В следующем году твоя очередь»."
+      "en": "Ben sleeps through the singing. At dawn he finds a star cookie on his pillow. Holly has left a note. “You get to put the star up next year.”",
+      "ru": "Бен спит даже под хоровое пение. На рассвете он находит на подушке печенье в форме звезды и записку от Холли. «В следующем году повесишь звезду сам»."
     }
   ],
   "trail": [
@@ -909,9 +931,174 @@
     "Прочитайте сообщение в телефоне Оскара.",
     "Загляните в библиотеку.",
     "Узнайте, что Оскар спрятал в шарфе. Добейтесь признания."
-  ]
+  ],
+  "chapter": {
+    "title": [
+      "Station office",
+      "Касса вокзала"
+    ],
+    "district": [
+      "Frostwood · North Valley",
+      "Фроствуд · Северная долина"
+    ],
+    "titleShort": "Второй пассажир",
+    "opening": [
+      "Fresh tracks cross the garden. Beyond the trees the last train is still at the station.",
+      "Свежие следы пересекают сад. За деревьями на станции ещё стоит последний поезд."
+    ],
+    "panorama": [
+      "The tracks stop at the shed. Down in the valley the station clock glows through the snow. The phone rings at reception. “Is this the hotel? Someone left a red case here.”",
+      "Следы обрываются у сарая. Внизу сквозь снег светятся вокзальные часы. На стойке звонит телефон. «Это отель? Тут у нас оставили красный чемодан»."
+    ],
+    "ready": [
+      "You’re Mira, the {night clerk|ночной кассир}. Your father, Mr. Black, left a red case with you. He asked you to hold two tickets. You know one is his. Who’s the other one for?",
+      "Сейчас вы играете за Миру, ночного кассира. Ваш отец, мистер Блэк, оставил у вас красный чемодан и попросил отложить два билета. Один для него. А второй?"
+    ],
+    "link": "Играть за Миру",
+    "gate": "holly7",
+    "start": "notes",
+    "lead": "Звонок с вокзала",
+    "place": "library",
+    "help": [
+      "В библиотеке прочитайте рукопись.",
+      "Спросите Айви про синие чернила.",
+      "Узнайте у Ника, кто забыл лист.",
+      "Проверьте телефон в кабинете и спросите Холли о такси."
+    ],
+    "prompt": [
+      "Which booking did your father make? The last column shows the second passenger.",
+      "Какую бронь оформил отец? В последней колонке указан второй пассажир."
+    ],
+    "traces": [
+      [
+        [
+          "Bell",
+          "Звонок"
+        ],
+        [
+          "A {slip|записка} under the bell says “Platform 2 closed tonight. All trains from there now leave from 4.” The number on Dad’s note is 2.",
+          "Под звонком записка. «Платформа 2 сегодня закрыта. Все её поезда перенесены на платформу 4». У папы в записке цифра 2."
+        ]
+      ],
+      [
+        [
+          "Phone",
+          "Телефон"
+        ],
+        [
+          "You play his message again. “Mira, we’re meeting at half past midnight. Give us exactly twenty minutes after that to catch the train.”",
+          "Вы снова слушаете сообщение. «Мира, встреча в половине первого ночи. Дай нам ровно двадцать минут после неё, чтобы успеть на поезд»."
+        ]
+      ],
+      [
+        [
+          "Red case",
+          "Чемодан"
+        ],
+        [
+          "The second passenger’s {discount card|скидочная карта} is inside the luggage tag. Snow has blurred the name. The last three letters are TER.",
+          "Под багажной биркой спрятана скидочная карта второго пассажира. Снег размыл имя. Уцелели только три последние буквы фамилии — TER."
+        ]
+      ]
+    ],
+    "options": [
+      [
+        "00:50 · 2 · O. Winter",
+        "00:50 · 2 · О. Уинтер"
+      ],
+      [
+        "00:50 · 4 · O. Winter",
+        "00:50 · 4 · О. Уинтер"
+      ],
+      [
+        "00:50 · 4 · I. Frost",
+        "00:50 · 4 · А. Фрост"
+      ],
+      [
+        "00:40 · 4 · O. Winter",
+        "00:40 · 4 · О. Уинтер"
+      ]
+    ],
+    "correct": 1,
+    "err": [
+      [
+        "The platform changed tonight. Check the slip.",
+        "Платформу поменяли. Проверьте записку."
+      ],
+      null,
+      [
+        "Look at the last three letters of the name.",
+        "Сравните последние три буквы фамилии."
+      ],
+      [
+        "The train leaves twenty minutes after the meeting.",
+        "Поезд отправляется через двадцать минут после встречи."
+      ]
+    ],
+    "solved": [
+      "Dad used my staff pass to book both seats. I cancel the pass and call the hotel. “Please put Oscar on. Dad promised him money he doesn’t have.”",
+      "Папа забронировал оба места по моему служебному проездному. Я блокирую его и звоню в отель. «Позовите Оскара. Папа пообещал ему деньги, которых у него нет»."
+    ],
+    "follow": "oscar",
+    "ask": [
+      "Mira found a ticket in your name. Were you going away?",
+      "Мира нашла билет на ваше имя. Вы собирались уехать?"
+    ],
+    "answer": [
+      "“I packed a shirt. Just one. Then I heard Ben practising his song in the hall. I put the shirt back.” He takes a small cardboard ticket out of his wallet.",
+      "«Я сложил рубашку. Одну всего. А потом услышал, как Бен в коридоре репетирует песню. И положил рубашку обратно». Он вынимает из бумажника картонный билет."
+    ],
+    "payoff": [
+      "Mira calls back. Both bookings are cancelled. Holly takes a spare key from the desk. “Your old room is free, Oscar. I left the light on.”",
+      "Мира перезванивает. Обе брони сняты. Холли вынимает запасной ключ из ящика. «Твоя комната свободна, Оскар. Я оставила там свет»."
+    ],
+    "choice": [
+      [
+        "Meet Mira on the platform",
+        "Встретить Миру на платформе"
+      ],
+      [
+        "Stay at the hotel with Ben",
+        "Остаться в отеле с Беном"
+      ]
+    ],
+    "results": [
+      [
+        "On the platform a young woman sets down a red case. “I was going to leave it on the train,” she says. You share a flask of hot cocoa while she waits for her father.",
+        "На платформе девушка ставит на скамью красный чемодан. «Я чуть не отправила его дальше, без хозяина». Вы делитесь с ней горячим какао из термоса. Вместе ждёте её отца."
+      ],
+      [
+        "Ben sleeps through the singing. At dawn he finds a star cookie on his pillow. Holly has left a note. “You get to put the star up next year.”",
+        "Бен спит даже под хоровое пение. На рассвете он находит на подушке печенье в форме звезды и записку от Холли. «В следующем году повесишь звезду сам»."
+      ]
+    ],
+    "bonus": [
+      [
+        "Mira tears up the old booking slip. This time she buys just one ticket, for herself.",
+        "Мира рвёт старую квитанцию. На этот раз она покупает один билет. Для себя."
+      ],
+      [
+        "At breakfast Oscar asks Ben to sing again. This time he stays for the whole song.",
+        "За завтраком Оскар просит Бена спеть ещё раз. Теперь он слушает песню до конца."
+      ]
+    ],
+    "xy": [
+      [
+        16,
+        81
+      ],
+      [
+        40,
+        64
+      ],
+      [
+        81,
+        65
+      ]
+    ]
+  }
 }
 </script>
-<script src="game.js?v=ch15"></script>
+<script src="game.js?v=ch16"></script>
 </body>
 </html>

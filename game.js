@@ -195,9 +195,88 @@ function tipLine(){
   const n=D.accuse.min-S.found.length;
   return `${thread()}${puzzleLink()}<div class="guide">${icon(n>0?'search':'accuse',19)}<span>${n>0?`Найдите ещё ${n} ${n===1?'улику':n<5?'улики':'улик'}, чтобы назвать виновного.`:'Улик достаточно. Откройте раздел «Виновный» и выберите три доказательства.'}</span></div>`;
 }
+const B=D.chapter;
+const local=x=>x[RU()?1:0];
+const paragraph=x=>block(...x);
+const access=()=>talked(B.gate)||S.inquiry?.closed;
+const stage=()=>S.inquiry?.closed?'solved':access()?'desk':'vista';
+function chapterLead(){
+ const i=D.trail.findIndex(k=>!talked(k));
+ if(!inspected(B.start))return ['data-place="'+B.place+'"',B.help[0]];
+ if(D.clock&&i===2&&!has('message'))return ['data-place="office"',B.help[3]];
+ const id=D.trail[Math.max(0,i)];
+ const p=D.people.find(x=>x.qs.some(q=>x.id+q.k===id));
+ return ['data-person="'+p.id+'" data-topic="'+id+'"',B.help[i+1]||B.help.at(-1)];
+}
+function sky(){
+ const state=stage(),action=state==='solved'?'Показать находки':state==='desk'?B.link:'Посмотреть за окно';
+ return `<button class="horizon" data-go="${access()?'annex':'outlook'}">${scene('vista',null,local(B.district))}
+ <span class="skytext"><span class="kicker">${local(B.district)}</span><b>${state==='vista'?B.lead:B.titleShort}</b></span>
+ <span class="skyact">${action} ${icon('right',17)}</span></button>`
+}
+function locationLink(){
+ if(S.done||!access()||view.name==='places')return '';
+ return `<button class="choice excursion" data-go="annex">${icon(S.inquiry?.closed?'check':'search',21)}<span><small>${S.inquiry?.closed?'Расследовано':'Дополнительное расследование'}</small>${B.titleShort} · ${local(B.title)}</span>${icon('right',18)}</button>`
+}
+function outlook(){
+ const [target,label]=access()?['data-go="annex"',S.inquiry?.closed?'Перечитать находки':B.link]:chapterLead();
+ return header()+`<div class="subbar">${back('places','Все места')}<span>${local(B.district)}</span></div>
+ <div class="inspect panorama"><div>${scene('vista',null,local(B.district))}</div>
+ <div class="room-text"><div class="kicker">${local(B.district)}</div><h1>${B.titleShort}</h1>
+ ${paragraph(B.panorama)}
+ <button class="cta" ${target}>${label} ${icon('right',18)}</button>
+ <button class="leave" data-go="places">К осмотру комнат</button></div></div>`
+}
+function annex(){
+ if(!access())return outlook();
+ const s=S.inquiry||{seen:[]};
+ const ready=s.seen.length===3;
+ const buttons=B.traces.map(([name],i)=>{
+  const [x,y]=B.xy[i];
+  return `<button class="pin" aria-label="${local(name)}" data-trace="${i}" style="left:${x}%;top:${y}%" aria-pressed="${s.seen.includes(i)}">${s.seen.includes(i)?icon('check',16):i+1}</button>`
+ }).join('');
+ const room=scene('annex',null,local(B.title)).replace('</canvas>','</canvas>'+buttons);
+ return header()+`<div class="subbar">${back('places','Все места')}<span>${local(B.title)}</span><small>${s.seen.length} / 3</small></div>
+ <div class="inspect sidecase"><div class="leftcase">${room}
+ <div class="tracebar">${B.traces.map(([label],i)=>`<button data-trace="${i}" aria-current="${s.current===i}">${s.seen.includes(i)?'✓ ':i+1+' '}${local(label)}</button>`).join('')}</div>
+ <div class="traceinfo" aria-live="polite">${s.current!=null?paragraph(B.traces[s.current][1]):paragraph(B.ready)}</div>
+ </div><div class="room-text">
+ <div class="kicker">${D.clock?'Мира Блэк · вокзал':'Музей · цокольный этаж'}</div><h1>${B.titleShort}</h1>
+ ${s.closed?`<div class="exhibit">${paragraph(B.solved)}</div>
+ <button class="choice" data-person="${B.follow}" data-topic="${B.follow}X"><span>${talked(B.follow+'X')?'К собеседнику':esc(local(B.ask))}</span>${icon('right',16)}</button>
+ <button class="leave" data-go="places">Вернуться к делу</button>`:
+ ready?`${paragraph(B.prompt)}<div class="choices">${B.options.map((o,i)=>`<button class="choice" data-deduce="${i}" aria-pressed="${s.wrong===i}"><span>${local(o)}</span>${icon('right',16)}</button>`).join('')}</div>
+ <div role="status" class="rethink">${s.wrong!=null?paragraph(B.err[s.wrong]):''}</div>`:
+ `<p class="hint-line">Осмотрите три предмета на столе. Нажмите на номер в сцене или на название под ней.</p>${s.current!=null?paragraph(B.ready):''}`}
+ </div></div>`
+}
+function investigate(d){
+ if(view.name!=='annex'||!access())return;
+ const s=S.inquiry??={seen:[]};
+ let target;
+ if('trace' in d){
+  const n=+d.trace;if(!B.traces[n])return;
+  if(!s.seen.includes(n))s.seen.push(n);
+  s.current=n;
+  target='.traceinfo';snd('tap');
+ }else if(!s.closed&&s.seen.length===3){
+  const n=+d.deduce;
+  if(!B.options[n])return;
+  if(n===B.correct){
+   s.closed=true;delete s.wrong;snd('found');haptic('success');target='.exhibit';
+  }else{
+   s.wrong=n;snd('bad');target='.rethink';
+  }
+ }else return;
+ save();render(false);
+ const box=app.querySelector(target);
+ if(box){box.tabIndex=-1;box.focus({preventScroll:true});if('deduce' in d)box.scrollIntoView({block:'center'})}
+}
+
+
 function places(){
   const complete=D.places.filter(l=>l.spots.every(s=>S.opened.includes(s.id))).length;
-  return header()+heading("Места",complete+" / "+D.places.length)+
+  return header()+sky()+heading("Места",complete+" / "+D.places.length)+
     `<div class="rooms">${D.places.map((l,i)=>{
       const locked=l.needs&&!l.needs.every(has);
       const n=l.spots.filter(s=>S.opened.includes(s.id)).length;
@@ -230,6 +309,7 @@ const spotBy=sid=>D.places.flatMap(l=>l.spots).find(s=>s.id===sid);
 const interviewKey=(p,q)=>p.id+q.k;
 const isFollow=q=>!!(q.after||q.afterAny||q.needs||q.items);
 function remaining(p,q){
+  if(q.chapter&&!S.inquiry?.closed)return false;
   if(talked(interviewKey(p,q))||q.unless?.some(talked))return false;
   return !q.fork||!p.qs.some(o=>o.fork===q.fork&&talked(interviewKey(p,o)));
 }
@@ -257,10 +337,11 @@ if(inspected('waiter')&&!talked('waiter1')&&has('waiter'))S.asked.push('waiter1'
 function goPerson(pid,key=''){
   const p=witness(pid);
   if(!p||S.done)return;
-  const from=view.name==='people'?'people':view.name==='notes'?'notes':'place';
+  const from=view.name==='annex'?'annex':view.name==='outlook'?'outlook':view.name==='people'?'people':view.name==='notes'?'notes':'place';
   go('person',pid,{from,prompt:key});
 }
 function fromPerson(){
+  if(['annex','outlook'].includes(view.from))return go(view.from);
   if(view.from==='people'||view.from==='notes')return go(view.from);
   go('place',witness(view.arg).room);
 }
@@ -370,7 +451,7 @@ function person(id){
     rest.splice(first,0,...next.filter(q=>q.fork===name));
     next.splice(0,next.length,...rest);
   }
-  const backLabel=view.from==='people'?'Все люди':view.from==='notes'?'Блокнот':pname(l);
+  const backLabel=view.from==='annex'?local(B.title):view.from==='outlook'?'Панорама':view.from==='people'?'Все люди':view.from==='notes'?'Блокнот':pname(l);
   const conversation=last?`<div class="chat" aria-live="polite">
     <div class="bubble q">${esc(qLabel(last))}</div>
     <div class="bubble a">${pending?'<span class="dots" aria-label="Отвечает"><i></i><i></i><i></i></span>':liveLine(last,recent&&!paused())}</div>
@@ -387,6 +468,7 @@ function person(id){
     <div class="bio"><div class="speaker"><h1>${esc(displayName(p))}</h1><div class="subtitle">${esc(p.role)}</div></div>
       ${conversation}</div></div>
     <div class="replies"><div class="dossier"><div class="kicker">${esc(pname(l))}</div><h2>${esc(displayName(p))}</h2><p class="role">${esc(p.role)}</p></div>
+    ${!pending&&last&&p.id+last.k===B.gate?locationLink():''}
     ${pending?'':`${recent?leadCards(speaking.keys,id):''}<div class="choices">${options}</div>
       ${!next.length?followHint(p):''}<button class="leave" data-place="${l.id}">${icon('search',16)} Продолжить осмотр · ${esc(pname(l))}</button>
       ${history.length>1?`<details class="transcript"><summary>Предыдущие ответы · ${history.length-1}</summary>${history.slice(0,-1).map(utterance).join('')}</details>`:''}`}</div></section>`;
@@ -425,7 +507,7 @@ function ask(pid,k){
   },paused()?0:q.beat?620:390);
 }
 
-function thread(){
+function originalThread(){
  if(S.done)return '';
  const i=D.trail.findIndex(k=>!talked(k));
  if(i===0&&!inspected(D.clock?'notes':'ticket'))return '';
@@ -436,6 +518,7 @@ function thread(){
  const next=!ready&&D.clock&&i===2?'data-place="office"':`data-person="${p.id}" data-topic="${k}"`;
  return title+`<button class="choice follow" style="width:100%" ${next}>${picture('face-'+p.id)}<span><small>${ready?esc(displayName(p)):'Следующий шаг'}</small>${esc(ready?qLabel(q):D.hints[i])}</span>${icon('right',16)}</button>`
 }
+function thread(){return locationLink()+originalThread()}
 function notes(){
   const entries=Object.entries(S.words);
   return header()+(S.done?back('end','К финалу'):'')+heading('Блокнот')+thread()+puzzleLink()+`<div class="notebook"><section>
@@ -446,7 +529,7 @@ function notes(){
     ${entries.map(([w,t])=>`<div class="entry word"><b lang="en">${esc(w)}</b><span>${esc(t)}</span></div>`).join('')||'<p class="hint-line">Нажимайте на подчёркнутые слова. Они сохранятся здесь вместе с переводом.</p>'}</section>`}${caseTranscripts()}</div>`;
 }
 function accuse(){
-  return header()+heading('Кто виновен?')+`<p class="prompt">Выберите подозреваемого и три улики, которые доказывают его вину.</p>
+  return header()+heading('Кто виновен?')+(access()&&!S.inquiry?.closed?locationLink():'')+`<p class="prompt">Выберите подозреваемого и три улики, которые доказывают его вину.</p>
     <div class="verdict"><section class="pick suspects"><h2>Подозреваемые</h2>
     ${D.people.filter(p=>!p.notSuspect).map(p=>`<label><input type="radio" name="s" value="${p.id}" ${selecting===p.id?'checked':''}>${picture('face-'+p.id)}<span><strong>${esc(p.name)}</strong><small>${esc(p.role)}</small></span></label>`).join('')}
     </section><section class="pick"><h2>Доказательства <small id="picked">${proof.length} / ${D.accuse.pick}</small></h2>
@@ -473,21 +556,21 @@ function judge(){
   if(proof.length!==cfg.pick)return fail('Отметьте ровно три улики.');
   if(selecting!==cfg.who)return fail(cfg.wrong[selecting]||'Перечитайте улики.',true);
   const mismatch=proof.find(id=>!cfg.proof.includes(id));
-  if(mismatch)return fail('Подозреваемый выбран верно. Улика «'+evTitle(mismatch)+'» не доказывает его вину. Замените её.',true);
+  if(mismatch)return fail('Проверьте связь с подозреваемым. Улика «'+evTitle(mismatch)+'» не доказывает его вину. Замените её.',true);
   S.done=true;save();go("end");snd('win');haptic('success');
 }
 function coda(){
  const story=x=>block(x.en,x.ru);
  const extra=D.trail.every(talked);
  const timing=!D.clock?'':late()?block('The clock has already struck twelve. The guests are still in the lobby. Ben is asleep upstairs.','Полночь уже пробила. Гости всё ещё в холле. Бен спит наверху.'):block('It’s '+clockStr()+'. The star is back in Holly’s hands. Upstairs, Ben has fallen asleep.','На часах '+clockStr()+'. Звезда снова в руках Холли. Наверху уснул Бен.');
- return timing+story(D.epilogue)+story(extra?D.extra:D.normal)+
- (D.outcomes[S.decision]?story(D.outcomes[S.decision]):
+ return timing+story(D.epilogue)+(S.inquiry?.closed?paragraph(B.payoff):story(extra?D.extra:D.normal))+
+ (D.outcomes[S.decision]?story(D.outcomes[S.decision])+(talked(B.follow+'X')?paragraph(B.bonus[S.decision]):''):
  `<div class="choices"><div class="kicker">Последний выбор</div>${D.choice.map((x,i)=>`<button class="choice" data-decision="${i}"><span>${esc(RU()?x.ru:x.en)}</span>${icon('right',16)}</button>`).join('')}</div>`);
 }
 function end(){
   const stars=Math.max(1,3-Math.floor(S.mistakes/2)-(late()?1:0));
   return masthead()+`<section class="book finale"><div class="cover-art">
-    ${scene('end',null,D.clock?'Золотая звезда на ёлке':'«Синяя птица» вновь в галерее')}
+    ${scene(S.decision==null?'end':'ending'+S.decision,null,S.decision!=null?local(B.choice[S.decision]):D.clock?'Золотая звезда на ёлке':'«Синяя птица» вновь в галерее')}
     <div class="cover-name"><div class="stars" aria-label="${stars} из 3">${[0,1,2].map(n=>`<span style="--n:${n}">${n<stars?'★':'☆'}</span>`).join('')}</div>
     <h1>Дело закрыто</h1></div></div><div class="reading">
     ${D.clock?`<div class="kicker">${late()?'После полуночи':'Успели до полуночи'}</div>`:''}
@@ -501,8 +584,8 @@ function end(){
 function render(animate=true) {
   clearTip();
   const {name,arg}=view;
-  const pages={title:cover,places,place,people,person,notes,accuse,end};
-  const tab={place:"places",person:"people"}[name]||name;
+  const pages={title:cover,places,annex,outlook,place,people,person,notes,accuse,end};
+  const tab={annex:"places",outlook:"places",place:"places",person:"people"}[name]||name;
   document.body.dataset.view=name;
   app.className=animate?'enter':'';
   const near=!animate&&app.querySelector('.closeup.near');
@@ -589,6 +672,7 @@ function detail(l,s,added=false,leads=[]){
   showModal(`${art}<div class="info">
     <div class="kicker">${esc(pname(l))}</div><h2 id="dialogueTitle">${esc(lbl(s))}</h2>
     ${block(s.text,s.ru)}
+    ${!S.done&&s.id===(D.clock?'view':'window')?`<button class="choice excursion" data-go="outlook">${icon('eye',17)}${B.lead}${icon('right',16)}</button>`:''}
     ${s.ev?`<div class="evidence">${icon('notes',18)}<div><b>${added?'Добавлено в блокнот':'В блокноте'}</b>${esc(s.ev.t)}</div></div>`:''}
     ${leadCards(leads)}
     <button class="cta" ${view.name==='place'&&view.arg===l.id&&!count?'data-go="places"':'data-close'}>${view.name==='notes'?'К блокноту':view.name!=='place'||view.arg!==l.id?'Вернуться':count?'Продолжить осмотр':'Все места'} ${icon('right',18)}</button></div>`,full?'reveal':'');
@@ -621,7 +705,7 @@ function backAction(){
   if(app.querySelector('.examining'))return $('[data-lens]').click();
   if(view.name==='person')return fromPerson();
   if(S.done&&view.name==='notes')return go('end');
-  go(({place:'places',person:'people',people:'places',notes:'places',accuse:'places'})[view.name]||'title');
+  go(({annex:'places',outlook:'places',place:'places',person:'people',people:'places',notes:'places',accuse:'places'})[view.name]||'title');
 }
 function tgBack(){
   try{
@@ -654,8 +738,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest("button,a");
   if(!b||b.disabled||(modal&&!modal.contains(b)))return;
   const d=b.dataset;
+  if('trace' in d||'deduce' in d)return investigate(d);
   if('decision' in d&&S.done&&view.name==='end'&&S.decision==null){
-    S.decision=+d.decision;save();snd('open');b.closest('.intro').innerHTML=coda();return
+    S.decision=+d.decision;save();snd('open');render();window.scrollTo(0,0);return
   }
   if('cast' in d)return peek(+d.cast);
   if('zoom' in d)return focusShot(b);
@@ -1166,6 +1251,41 @@ const animation=(()=>{
     }
   }
   function illustrate(id){
+    if(id==='vista'){
+     if(D.clock){
+      snow(0,0,768,512,215,2.7);lamps([[157,157],[663,223],[370,184]],77,.35);steam(335,197,36,64);
+      glint(608,345,9,.5,.18);
+     }else{
+      clipped([139,0,768,0,768,512,45,438,136,400],()=>rain(100,0,668,505,133));
+      lamps([[195,122],[581,243],[710,247],[619,125]],78,.39);
+      for(const x of [234,372,440,573,607]){
+       for(let i=0;i<17;i++){
+        const f=rand(i+x),yy=300+f*72,xx=x+sin(t*1.72+i)*6;
+        line(xx,yy,xx+4+rand(i)*13,yy,gold,.17+.14*sin(i+t*2.35),1.2);
+       }
+      }
+     }
+    }
+    if(id==='annex'){
+     if(D.clock){
+      snow(327,57,211,183,68,1.8);snow(539,38,132,147,32,1.5);
+      lamps([[113,251],[643,123],[534,155]],109,.32);
+      glint(126,364,11,.5);glint(313,315,11,.8);glint(682,377,12);
+     }else{
+      lamps([[537,159],[422,46],[480,90]],90,.24);dust(117,51,393,292,52);
+      glow(353,327,138,gold,.16+.035*sin(3*t));
+      glint(184,353,12,.5);glint(707,386,10,.23)
+     }
+    }
+    if(id==='ending0'){
+      if(D.clock){snow(370,121,63,171,29,1.5);lamps([[480,93],[473,215],[75,222],[588,226]],83,.33);glint(557,412,11,.22)}
+      else{dust(93,56,477,278,75);lamps([[363,198],[621,196]],70,.25);glow(138,162,183,gold,.19+.03*sin(t));glint(473,358,13)}
+    }
+    if(id==='ending1'){
+      if(D.clock){snow(435,0,240,198,75,1.7);glow(621,107,143,gold,.29+.04*sin(t));stringLights([[335,41],[369,118],[339,135],[369,193],[402,203],[380,244],[358,212]]);lamps([[257,129]],104,.22)}
+      else{rain(65,0,199,112,25);lamps([[579,78]],165,.21);dust(183,109,350,196,31);glint(561,448,11,.75)}
+    }
+
     if(id==='title'){
       lamps([[102,381],[721,395],[400,338],[529,338]],106,.5);
       stringLights([[175,212],[234,296],[311,267],[412,280],[461,250],[491,255],[519,273],[549,300],[601,296],[669,315]]);
