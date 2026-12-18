@@ -141,7 +141,7 @@ function header(){
   const urgent=D.clock&&D.clock.limit-S.min<=12;
   const status=D.clock?`<span class="time${urgent?' urgent':''}" id="clk">${clockSvg(17)} ${clockStr()}</span>`:'';
   return `<header class="bar"><button class="home" data-go="title" title="К обложке" aria-label="К обложке">${icon('emblem',23)}<span class="long-name">${esc(TITLE())}</span><span class="short-name">${D.clock?(RU()?'Фроствуд':'Frostwood'):(RU()?'Беллвуд':'Bellwood')}</span></button>
-    ${inventory()}${status}<button class="count" data-go="notes" aria-label="Блокнот, улик ${S.found.length} из ${all}">${icon('clue',18)}<span id="total">${S.found.length}/${all}</span></button>
+    ${status}<button class="count" data-go="notes" aria-label="Блокнот, улик ${S.found.length} из ${all}">${icon('clue',18)}<span id="total">${S.found.length}/${all}</span></button>
     <div class="tools">${tools()}</div></header>`;
 }
 const back=(where,name)=>`<button class="back" data-go="${where}">${icon('left',17)} ${name}</button>`;
@@ -155,10 +155,10 @@ function scene(id,spots,alt) {
     const done=S.opened.includes(s.id);
     return `<button class="hs${done?' done':''}" style="left:${s.xy[0]}%;top:${s.xy[1]}%;--n:${i}" data-spot="${id}:${s.id}" aria-label="${esc(lbl(s))}" title="${esc(lbl(s))}"><i>${done?icon('check',15):i+1}</i></button>`;
   }).join('');
-  return `<div class="scene${npc?' closeup':''}" data-scene="${room}" ${p?`data-actor="${p.id}"`:''}><img class="plate${spots&&p?' room-plate':''}" alt="${esc(alt||'')}" src="art/${npc?'portrait-'+npc.id:actorArt(room)}.webp" draggable="false" fetchpriority="high">${npc?'':sceneFigure(p,false)}<canvas class="life" aria-hidden="true"></canvas>${npc?'<button class="focus" data-zoom aria-pressed="false">'+icon('zoom',17)+'Крупнее</button>':''}${points}${spots?'<canvas class="lens" hidden aria-hidden="true"></canvas>':''}</div>`;
+  return `<div class="scene${spots?" marked":""}${npc?' closeup':''}" data-scene="${room}" ${p?`data-actor="${p.id}"`:''}><img class="plate${spots&&p?' room-plate':''}" alt="${esc(alt||'')}" src="art/${npc?'portrait-'+npc.id:actorArt(room)}.webp" draggable="false" fetchpriority="high">${npc?'':sceneFigure(p,false)}<canvas class="life" aria-hidden="true"></canvas>${npc?'<button class="focus" data-zoom aria-pressed="false">'+icon('zoom',17)+'Крупнее</button>':''}${points}${spots?'<canvas class="lens" hidden aria-hidden="true"></canvas>':''}</div>`;
 }
 function cover(){
-  const label=S.done?"Посмотреть финал":S.started?"Продолжить дело":"Открыть дело";
+  const label=S.done?'Посмотреть финал':S.started?'Продолжить историю':'Начать историю';
   const gameTitle=RU()?esc(TITLE()):D.clock?'Midnight at <span>Frostwood</span>':'The Empty <span>Frame</span>';
   return `${masthead()}<section class="book">
     <div class="cover-art">${scene('title',null,D.clock?'Отель «Фроствуд» в заснеженных горах':'Музей Беллвуда под вечерним дождём')}
@@ -191,44 +191,105 @@ function focusShot(b){
  b.setAttribute('aria-pressed',String(near));
  b.innerHTML=icon('zoom',17)+(near?'Общий план':'Крупнее');
 }
-function tipLine(){
-  const n=D.accuse.min-S.found.length;
-  return `${thread()}${puzzleLink()}<div class="guide">${icon(n>0?'search':'accuse',19)}<span>${n>0?`Найдите ещё ${n} ${n===1?'улику':n<5?'улики':'улик'}, чтобы назвать виновного.`:'Улик достаточно. Откройте раздел «Виновный» и выберите три доказательства.'}</span></div>`;
-}
 const B=D.chapter;
 const local=x=>x[RU()?1:0];
 const paragraph=x=>block(...x);
 const access=()=>talked(B.gate)||S.inquiry?.closed;
-const stage=()=>S.inquiry?.closed?'solved':access()?'desk':'vista';
-function chapterLead(){
- const i=D.trail.findIndex(k=>!talked(k));
- if(!inspected(B.start))return ['data-place="'+B.place+'"',B.help[0]];
- if(D.clock&&i===2&&!has('message'))return ['data-place="office"',B.help[3]];
- const id=D.trail[Math.max(0,i)];
- const p=D.people.find(x=>x.qs.some(q=>x.id+q.k===id));
- return ['data-person="'+p.id+'" data-topic="'+id+'"',B.help[i+1]||B.help.at(-1)];
+const script=D.script;
+const beat=()=>script[S.cue||0];
+const segment=q=>q.split('|');
+const owned=(p,k)=>talked(p.id+k);
+function goals(b){
+ const p=witness(b.art);
+ return b.goals.map(segment).filter(group=>!group.some(k=>owned(p,k))&&group.some(k=>{
+   const q=p.qs.find(q=>q.k===k);
+   return q&&!q.unless?.some(talked)&&(!q.fork||!p.qs.some(o=>o.fork===q.fork&&owned(p,o.k)));
+ }));
 }
-function sky(){
- const state=stage(),action=state==='solved'?'Показать находки':state==='desk'?B.link:'Посмотреть за окно';
- return `<button class="horizon" data-go="${access()?'annex':'outlook'}">${scene('vista',null,local(B.district))}
- <span class="skytext"><span class="kicker">${local(B.district)}</span><b>${state==='vista'?B.lead:B.titleShort}</b></span>
- <span class="skyact">${action} ${icon('right',17)}</span></button>`
+function ready(b){
+ if(b.kind==='room')return b.items.every(inspected);
+ if(b.kind==='talk')return !goals(b).length;
+ if(b.kind==='annex')return !!S.inquiry?.closed;
+ if(b.kind==='trial')return !!S.solved;
+ return true
 }
-function locationLink(){
- if(S.done||!access()||view.name==='places')return '';
- return `<button class="choice excursion" data-go="annex">${icon(S.inquiry?.closed?'check':'search',21)}<span><small>${S.inquiry?.closed?'Расследовано':'Дополнительное расследование'}</small>${B.titleShort} · ${local(B.title)}</span>${icon('right',18)}</button>`
+function resumeStory(){
+ if(S.done)return go('end');
+ if(!Number.isInteger(S.cue)){
+  const old=S.opened.length||S.asked.length;
+  S.cue=old?Math.max(0,script.findIndex(b=>!ready(b))):0;
+  S.furthest=S.cue;
+ }
+ S.started=true;save();go('play')
 }
-function outlook(){
- const [target,label]=access()?['data-go="annex"',S.inquiry?.closed?'Перечитать находки':B.link]:chapterLead();
- return header()+`<div class="subbar">${back('places','Все места')}<span>${local(B.district)}</span></div>
- <div class="inspect panorama"><div>${scene('vista',null,local(B.district))}</div>
- <div class="room-text"><div class="kicker">${local(B.district)}</div><h1>${B.titleShort}</h1>
- ${paragraph(B.panorama)}
- <button class="cta" ${target}>${label} ${icon('right',18)}</button>
- <button class="leave" data-go="places">К осмотру комнат</button></div></div>`
+function jump(n){
+ if(S.done)return go('end');
+ if(n<0)return go('title');
+ if(n>=script.length){
+  if(!S.solved)return;
+  S.done=true;save();snd('win');haptic('success');return go('end')
+ }
+ if(n>S.furthest&&(n!==S.cue+1||!ready(beat())))return;
+ S.cue=n;S.furthest=Math.max(n,S.furthest||0);save();snd('tap');go('play')
 }
+function onward(b){
+ if(!ready(b)||pending)return '';
+ return `<button class="forward" data-next>${esc(b.exit||'Продолжить')} ${icon('right',19)}</button>`
+}
+function strip(b){
+ const back=S.cue===0?'К обложке':'Предыдущая сцена';
+ return `<header class="reelbar"><button class="stepback" data-prev title="${back}" aria-label="${back}">${icon('left',20)}</button>
+ <button class="worktitle" data-go="title">${icon('emblem',19)}<span>${esc(TITLE())}</span></button>
+ <span class="reelno">Сцена ${pad(S.cue+1)}<small> / ${script.length}</small></span>
+ ${S.furthest>S.cue?'<button data-latest class="latest">К сюжету '+icon('fast',15)+'</button>':''}
+ ${D.clock?`<span id="clk" class="time${late()?' urgent':''}">${clockSvg(16)} ${clockStr()}</span>`:''}
+ <button class="readnotes" data-go="notes" aria-label="Блокнот, улик ${S.found.length}">${icon('notes',17)}<span>Блокнот</span> ${S.found.length}</button><div class="tools">${tools()}</div></header>
+ <div class="timeline" aria-hidden="true"><i style="width:${100*(S.cue+1)/script.length}%"></i></div>`
+}
+function cinema(b,art,caption,words,actions,inspect=false){
+ return strip(b)+`<section class="film ${b.kind}Shot"><div class="stage${inspect?' visual':''}">${art}</div>
+ <div class="subtitlebox"><div class="linebox" aria-live="polite"><div class="who">${esc(caption)}</div>${words}</div>
+ <div class="actions">${actions}</div></div></section>`
+}
+function searchRoom(b){
+ const l=roomOf(b.art);
+ const targets=b.items.map(spotBy);
+ const count=targets.filter(t=>inspected(t.id)).length;
+ const controls=`<div class="under-scene"><button data-points aria-pressed="false">${icon("eye",17)} Подсветка</button><span id="guidance">Осмотр · ${count}/${targets.length}</span><button class="lens-switch" data-lens aria-pressed="false">${icon('zoom',17)} Лупа</button></div>`;
+ const items=targets.map((s,i)=>`<button class="choice${inspected(s.id)?' done':''}" data-spot="${l.id}:${s.id}"><span class="idx">${inspected(s.id)?icon('check',15):i+1}</span><span>${esc(lbl(s))}</span>${icon(inspected(s.id)?'eye':isPuzzle(s)?'lock':'right',16)}</button>`).join('');
+ const text=ready(b)?(b.after?paragraph(b.after):paragraph(b.text)):paragraph(b.alt&&talked(b.alt.key)?b.alt.text:b.text);
+ return cinema(b,scene(l.id,targets,l.ru),b.title,text+controls,onward(b)+items,true)
+}
+function exchange(b){
+ const p=witness(b.art),g=goals(b),want=g[0]||[],opt=b.opt||[];
+ const visible=new Set([...want,...opt]);
+ const questions=available(p).filter(q=>visible.has(q.k)).sort((a,z)=>Number(want.includes(z.k))-Number(want.includes(a.k)));
+ const keys=[...b.goals.flatMap(segment),...opt];
+ const latest=dialogueHistory(p).filter(q=>keys.includes(q.k)).at(-1);
+ const reply=latest?liveLine(latest,!!speaking&&speaking.key===p.id+latest.k&&!paused()):paragraph(b.alt&&talked(b.alt.key)?b.alt.text:b.text);
+ const current=pending?'<span class="dots" aria-label="Отвечает"><i></i><i></i><i></i></span>':reply;
+ const lines=questions.map(q=>`<button class="choice${want.includes(q.k)?' mainline':''}" data-ask="${p.id}:${q.k}"><span>${q.tone?`<small>${esc(q.tone)}</small>`:''}${esc(qLabel(q))}</span>${icon('right',16)}</button>`).join('');
+ return cinema(b,scene(p.id,null,displayName(p)),displayName(p),current,pending?'':onward(b)+(want.length>1?'<div class="tone">Выберите тон разговора</div>':'')+lines)
+}
+function play(){
+ const b=beat();
+ if(b.kind==='annex')return annex();
+ if(b.kind==='trial')return S.solved?cinema(b,scene('title',null,TITLE()),'Показания сверены',block('Your report is ready.','Ваш отчёт готов.'),onward(b)):accuse();
+ if(b.kind==='room')return searchRoom(b);
+ if(b.kind==='talk')return exchange(b);
+ const text=b.alt&&talked(b.alt.key)?b.alt.text:b.text;
+ return cinema(b,scene(b.art,null,b.title),b.title,paragraph(text),onward(b))
+}
+function sideLine(){
+ const b=beat(),p=resident(b.art);
+ if(!p||b.kind!=='room')return;
+ if(ready(b)&&script[S.cue+1]?.art===p.id)return jump(S.cue+1);
+ showModal(scene(p.id,null,displayName(p))+`<div class="info"><h2 id="dialogueTitle">${esc(displayName(p))}</h2>${paragraph(b.aside||b.text)}<button class="cta" data-close>К осмотру</button></div>`,'asideFilm');
+}
+
+
 function annex(){
- if(!access())return outlook();
+ if(!access()){S.cue=script.findIndex(b=>b.art===B.gate.slice(0,-1)&&b.goals?.includes(B.gate.slice(-1)));S.furthest=S.cue;save();return play()}
  const s=S.inquiry||{seen:[]};
  const ready=s.seen.length===3;
  const buttons=B.traces.map(([name],i)=>{
@@ -236,22 +297,20 @@ function annex(){
   return `<button class="pin" aria-label="${local(name)}" data-trace="${i}" style="left:${x}%;top:${y}%" aria-pressed="${s.seen.includes(i)}">${s.seen.includes(i)?icon('check',16):i+1}</button>`
  }).join('');
  const room=scene('annex',null,local(B.title)).replace('</canvas>','</canvas>'+buttons);
- return header()+`<div class="subbar">${back('places','Все места')}<span>${local(B.title)}</span><small>${s.seen.length} / 3</small></div>
- <div class="inspect sidecase"><div class="leftcase">${room}
+ return strip(beat())+` <div class="inspect sidecase"><div class="leftcase">${room}
  <div class="tracebar">${B.traces.map(([label],i)=>`<button data-trace="${i}" aria-current="${s.current===i}">${s.seen.includes(i)?'✓ ':i+1+' '}${local(label)}</button>`).join('')}</div>
  <div class="traceinfo" aria-live="polite">${s.current!=null?paragraph(B.traces[s.current][1]):paragraph(B.ready)}</div>
  </div><div class="room-text">
  <div class="kicker">${D.clock?'Мира Блэк · вокзал':'Музей · цокольный этаж'}</div><h1>${B.titleShort}</h1>
  ${s.closed?`<div class="exhibit">${paragraph(B.solved)}</div>
- <button class="choice" data-person="${B.follow}" data-topic="${B.follow}X"><span>${talked(B.follow+'X')?'К собеседнику':esc(local(B.ask))}</span>${icon('right',16)}</button>
- <button class="leave" data-go="places">Вернуться к делу</button>`:
+ ${onward(beat())}`:
  ready?`${paragraph(B.prompt)}<div class="choices">${B.options.map((o,i)=>`<button class="choice" data-deduce="${i}" aria-pressed="${s.wrong===i}"><span>${local(o)}</span>${icon('right',16)}</button>`).join('')}</div>
  <div role="status" class="rethink">${s.wrong!=null?paragraph(B.err[s.wrong]):''}</div>`:
  `<p class="hint-line">Осмотрите три предмета на столе. Нажмите на номер в сцене или на название под ней.</p>${s.current!=null?paragraph(B.ready):''}`}
  </div></div>`
 }
 function investigate(d){
- if(view.name!=='annex'||!access())return;
+ if(view.name!=='play'||beat().kind!=='annex'||!access())return;
  const s=S.inquiry??={seen:[]};
  let target;
  if('trace' in d){
@@ -274,32 +333,6 @@ function investigate(d){
 }
 
 
-function places(){
-  const complete=D.places.filter(l=>l.spots.every(s=>S.opened.includes(s.id))).length;
-  return header()+sky()+heading("Места",complete+" / "+D.places.length)+
-    `<div class="rooms">${D.places.map((l,i)=>{
-      const locked=l.needs&&!l.needs.every(has);
-      const n=l.spots.filter(s=>S.opened.includes(s.id)).length;
-      return `<button class="room${locked?' locked':''}" data-place="${l.id}" aria-disabled="${!!locked}">
-        ${picture(actorArt(l.id))}<span class="shade"></span>
-        <span class="room-id">${pad(i+1)}</span><span class="counter">${locked?icon('lock',17):n===l.spots.length?icon('check',17):icon('search',15)+' '+n+'/'+l.spots.length}</span>
-        <span class="room-name">${esc(pname(l))}<small>${esc(locked?l.lockMsg:RU()?l.name:l.ru)}</small>${roomCast(l)}</span></button>`;
-    }).join('')}</div>`+tipLine();
-}
-function place(id){
-  const l=roomOf(id);
-  return header()+`<div class="subbar">${back('places','Все места')}<span>${esc(pname(l))}</span><small>${l.spots.filter(i=>S.opened.includes(i.id)).length} / ${l.spots.length}</small></div>`+`<div class="inspect"><div class="visual">
-    ${scene(l.id,l.spots,l.ru)}
-    <div class="under-scene"><button data-points aria-pressed="false">${icon("eye",17)} Подсветка</button><span id="guidance">Ищите предметы</span><button class="lens-switch" data-lens aria-pressed="false">${icon('zoom',17)} Лупа</button></div></div>
-    <div class="room-text"><h1>${esc(pname(l))}</h1>${RU()?'':`<div class="subtitle">${esc(l.ru)}</div>`}
-      ${greet(resident(l.id))}${block(l.desc,l.descRu)}
-      <div class="choices">${l.spots.filter(s=>!s.person).map((s,i)=>{
-        const done=S.opened.includes(s.id);
-        return `<button class="choice${done?' done':''}" data-spot="${id}:${s.id}"><span class="idx">${i+1}</span><span>${esc(lbl(s))}</span>${icon(done?'check':isPuzzle(s)?'lock':'right',17)}</button>`;
-      }).join('')}</div></div></div>`;
-}
-/* A question stays open until it has been asked, unless a different response
-   to the same decision has been chosen. Old interview IDs keep their meaning. */
 const resident=room=>D.people.find(p=>p.room===room);
 const displayName=p=>RU()?p.nameRu:p.name;
 const talked=k=>S.asked.includes(k);
@@ -334,57 +367,10 @@ icons.say='<path d="M4 3.5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4H4a2 2 0 
 icons.fast='<path d="m3 5 8 7-8 7m10-14 8 7-8 7"/>';
 // The former one-line café encounter is now the waiter's first answer.
 if(inspected('waiter')&&!talked('waiter1')&&has('waiter'))S.asked.push('waiter1');
-function goPerson(pid,key=''){
-  const p=witness(pid);
-  if(!p||S.done)return;
-  const from=view.name==='annex'?'annex':view.name==='outlook'?'outlook':view.name==='people'?'people':view.name==='notes'?'notes':'place';
-  go('person',pid,{from,prompt:key});
-}
-function fromPerson(){
-  if(['annex','outlook'].includes(view.from))return go(view.from);
-  if(view.from==='people'||view.from==='notes')return go(view.from);
-  go('place',witness(view.arg).room);
-}
-function roomCast(l){
-  const p=resident(l.id);
-  if(!p)return '';
-  return `<span class="on-site">${picture('face-'+p.id)}${esc(displayName(p))}${badge(openedTopics(p))}</span>`;
-}
 function sceneFigure(p,portrait){
   if(!p)return '';
   const count=openedTopics(p);
-  return `<button class="actor-hit" data-person="${p.id}" style="--at:${p.anchor}%;--high:${p.height}%;bottom:calc(var(--high) - 42%);height:42%;width:21%" aria-label="Поговорить · ${esc(displayName(p))}" title="${esc(displayName(p))}"><span style="top:-12%;right:-21%" class="speech-mark${count?' live':''}">${dialogueIcon(18)}</span></button>`;
-}
-function greet(p){
-  if(!p)return '';
-  const count=openedTopics(p),any=available(p),onSite=view.name==='place';
-  const [,en,ru]=p.cues.find(([cond])=>!cond||(cond[0]==='?'?any.some(q=>q.k===cond.slice(1)):talked(cond.slice(1))));
-  const line=onSite?`<span class="aside" lang="${S.lang}">${RU()?'«'+esc(ru)+'»':'“'+esc(en)+'”'}</span>`:'';
-  const button=`<button class="choice meet" data-person="${p.id}"><span class="meet-top">${dialogueIcon(18)}<span>${esc(displayName(p))}</span><small>${count?countLabel(count):any.length?'Поговорить':'Диалог'}</small>${icon('right',16)}</span>${line}</button>`;
-  if(!onSite||RU())return button;
-  return `<div class="speech-box">${button}<button class="gloss-line" aria-label="Перевод реплики" aria-expanded="false" data-ru>${icon('language',16)}</button><p hidden class="ru">${esc(ru)}</p></div>`;
-}
-function people(){
-  return header()+heading('Люди',String(D.people.length))+`<div class="cast">${D.people.map(p=>{
-    const fresh=openedTopics(p),count=topicCount(available(p));
-    return `<button class="person" data-person="${p.id}">${picture('face-'+p.id)}
-      <span class="identify"><strong>${esc(displayName(p))}</strong><small>${esc(p.role)} · ${esc(pname(roomOf(p.room)))}</small>
-      <span class="cast-status${fresh?' active':''}">${fresh?countLabel(fresh):count?questionCount(count):p.qs.some(q=>remaining(p,q))?'Ждём зацепок':'Разговор завершён'}</span></span>${icon('right',16)}</button>`;
-  }).join('')}</div>`+tipLine();
-}
-function leadCards(keys,except=''){
-  if(!keys?.length||S.done)return '';
-  const links=[];
-  for(const p of D.people){
-    if(p.id===except)continue;
-    const qs=available(p).filter(q=>keys.includes(p.id+q.k));
-    if(!qs.length)continue;
-    const q=qs[0];
-    links.push(`<button class="choice follow" data-person="${p.id}" data-topic="${p.id+q.k}">
-       ${picture('face-'+p.id)}<span><small>${esc(displayName(p))} · ${esc(pname(roomOf(p.room)))}</small>${esc(q.fork?(RU()?'Выбрать, как спросить':'Choose how to ask'):qLabel(q))}</span>${icon('right',16)}</button>`);
-  }
-  if(!links.length)return '';
-  return `<div class="leads"><div class="label">${dialogueIcon(16)} ${links.length===1?'Новая тема':'Новые темы'}</div>${links.join('')}</div>`;
+  return `<button class="actor-hit" data-aside style="--at:${p.anchor}%;--high:${p.height}%;bottom:calc(var(--high) - 42%);height:42%;width:21%" aria-label="Спросить · ${esc(displayName(p))}" title="${esc(displayName(p))}"><span style="top:-12%;right:-21%" class="speech-mark${count?' live':''}">${dialogueIcon(18)}</span></button>`;
 }
 function answerFor(p,q){
   const before=S.asked.indexOf(q.alternate?.when);
@@ -401,7 +387,7 @@ function caseTranscripts(){
   if(!people.length)return '';
   return `<section class="logbook"><h2>Разговоры <small>${S.asked.length}</small></h2>
     ${people.map(p=>`<details class="transcript"><summary>${esc(displayName(p))} · ${askedCount(p)}</summary>
-      ${dialogueHistory(p).map(utterance).join('')}${S.done?'':greet(p)}</details>`).join('')}
+      ${dialogueHistory(p).map(utterance).join('')}</details>`).join('')}
   </section>`;
 }
 function liveLine(q,play){
@@ -417,69 +403,13 @@ function liveLine(q,play){
     ${en?`<button class="rub" data-ru aria-expanded="false">${icon('language',16)} Перевод</button><p class="ru" hidden>${esc(q.ru)}</p>`:''}
     ${play&&tokens.length>5?`<button class="skip" data-fast aria-label="Показать весь ответ" title="Показать весь ответ">${icon('fast',17)}</button>`:''}</div>`;
 }
-function followHint(p){
-  const waiting=p.qs.filter(q=>remaining(p,q));
-  if(!waiting.length)return '<p class="hint-line">Вы обсудили все доступные темы.</p>';
-  const hints=[];
-  for(const q of waiting){
-    const missing=[...(q.needs||[]).filter(k=>!has(k)),...(q.items||[]).filter(k=>!inspected(k))];
-    const missingKeys=[...(q.after||[]).filter(k=>!talked(k))];
-    if(q.afterAny&&!q.afterAny.some(talked))missingKeys.push(...q.afterAny);
-    const cost=missingKeys.length+missing.length;
-    for(const k of missingKeys){
-      const other=D.people.find(o=>o!==p&&available(o).some(a=>o.id+a.k===k));
-      if(other)hints.push({cost,body:`<button data-person="${other.id}" data-topic="${k}">${dialogueIcon(17)} Поговорить · ${esc(displayName(other))} ${icon('right',16)}</button>`});
-    }
-    for(const k of missing){
-      const room=D.places.find(l=>l.spots.some(s=>s.id===k||s.ev?.id===k));
-      if(room&&(!room.needs||room.needs.every(has)))hints.push({cost,body:`<button data-place="${room.id}">${icon('search',17)} Осмотреть · ${esc(pname(room))} ${icon('right',16)}</button>`});
-    }
-  }
-  const clue=hints.sort((a,b)=>a.cost-b.cost)[0];
-  return clue?`<details class="next-hint"><summary>Как открыть следующую тему?</summary>${clue.body}</details>`:'<p class="hint-line">Сверьте показания других героев и осмотрите комнаты. Потом вернитесь к разговору.</p>';
-}
-function person(id){
-  const p=witness(id),l=roomOf(p.room),history=dialogueHistory(p),last=history.at(-1);
-  const recent=speaking&&last&&speaking.key===id+last.k;
-  const next=available(p);
-  const invited=q=>view.prompt===id+q.k||recent&&speaking.keys.includes(id+q.k);
-  next.sort((a,b)=>Number(!!a.final)-Number(!!b.final)||Number(invited(b))-Number(invited(a))||Number(isFollow(b))-Number(isFollow(a)));
-  // The two responses to a choice must stay together, even when another lead arrived last.
-  for(const name of new Set(next.filter(q=>q.fork).map(q=>q.fork))){
-    const first=next.findIndex(q=>q.fork===name);
-    const rest=next.filter(q=>q.fork!==name);
-    rest.splice(first,0,...next.filter(q=>q.fork===name));
-    next.splice(0,next.length,...rest);
-  }
-  const backLabel=view.from==='annex'?local(B.title):view.from==='outlook'?'Панорама':view.from==='people'?'Все люди':view.from==='notes'?'Блокнот':pname(l);
-  const conversation=last?`<div class="chat" aria-live="polite">
-    <div class="bubble q">${esc(qLabel(last))}</div>
-    <div class="bubble a">${pending?'<span class="dots" aria-label="Отвечает"><i></i><i></i><i></i></span>':liveLine(last,recent&&!paused())}</div>
-    ${recent&&speaking.clue?`<div class="added">${icon('notes',16)} В блокноте · ${esc(speaking.clue.t)}</div>`:''}</div>`:block(p.intro,p.introRu);
-  const shown=new Set();
-  const options=next.map(q=>{
-    const first=q.fork&&!shown.has(q.fork);
-    if(q.fork)shown.add(q.fork);
-    return `${first?'<div class="fork">Выберите одну из двух реплик</div>':''}<button class="choice${invited(q)?' invited':''}" data-ask="${id}:${q.k}">
-      <span>${q.tone?`<small>${q.tone}</small>`:isFollow(q)?'<small>Новая тема</small>':''}${esc(qLabel(q))}</span>${icon('right',16)}</button>`;
-  }).join('');
-  return header()+`<div class="subbar dialogue-head"><button class="back" data-from>${icon('left',17)} ${esc(backLabel)}</button><span>${esc(displayName(p))}</span></div>
-    <section class="interview"><div class="profile"><div class="photo">${scene(p.id,null,displayName(p))}</div>
-    <div class="bio"><div class="speaker"><h1>${esc(displayName(p))}</h1><div class="subtitle">${esc(p.role)}</div></div>
-      ${conversation}</div></div>
-    <div class="replies"><div class="dossier"><div class="kicker">${esc(pname(l))}</div><h2>${esc(displayName(p))}</h2><p class="role">${esc(p.role)}</p></div>
-    ${!pending&&last&&p.id+last.k===B.gate?locationLink():''}
-    ${pending?'':`${recent?leadCards(speaking.keys,id):''}<div class="choices">${options}</div>
-      ${!next.length?followHint(p):''}<button class="leave" data-place="${l.id}">${icon('search',16)} Продолжить осмотр · ${esc(pname(l))}</button>
-      ${history.length>1?`<details class="transcript"><summary>Предыдущие ответы · ${history.length-1}</summary>${history.slice(0,-1).map(utterance).join('')}</details>`:''}`}</div></section>`;
-}
 function finishSpeech(){
   const box=app.querySelector('.reading-out');
   if(box){box.classList.remove('reading-out');box.querySelector('[data-fast]')?.remove();}
   const stage=app.querySelector('.speaking');if(stage)stage.classList.remove('speaking');
 }
 function ask(pid,k){
-  if(pending||view.name!=='person'||view.arg!==pid||S.done)return;
+  if(pending||view.name!=='play'||beat().kind!=='talk'||beat().art!==pid||S.done)return;
   const p=witness(pid),q=p.qs.find(q=>q.k===k);
   if(!q||!canAsk(p,q))return;
   const before=availableKeys(),item=q.opens&&spotBy(q.opens),ev=q.ev||item?.ev;
@@ -492,8 +422,8 @@ function ask(pid,k){
   pending=job.key;speaking=null;view.prompt='';
   render(false);
   const follow=()=>{
-    const el=$('.interview');
-    if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start',behavior:paused()?'auto':'smooth'});
+    const el=$('.subtitlebox');
+    if(el&&el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:'nearest'});
   };
   follow();
   setTimeout(()=>{
@@ -507,21 +437,9 @@ function ask(pid,k){
   },paused()?0:q.beat?620:390);
 }
 
-function originalThread(){
- if(S.done)return '';
- const i=D.trail.findIndex(k=>!talked(k));
- if(i===0&&!inspected(D.clock?'notes':'ticket'))return '';
- const title=`<div class="kicker" style="margin:14px 0 7px">${esc(D.trailName)} · ${i<0?5:i} / 5</div>`;
- if(i<0)return title+'<div class="guide">Все ответы получены. В финале вы узнаете, чем закончилась эта история.</div>';
- const k=D.trail[i],p=D.people.find(o=>o.qs.some(q=>o.id+q.k===k));
- const q=p.qs.find(o=>p.id+o.k===k),ready=canAsk(p,q);
- const next=!ready&&D.clock&&i===2?'data-place="office"':`data-person="${p.id}" data-topic="${k}"`;
- return title+`<button class="choice follow" style="width:100%" ${next}>${picture('face-'+p.id)}<span><small>${ready?esc(displayName(p)):'Следующий шаг'}</small>${esc(ready?qLabel(q):D.hints[i])}</span>${icon('right',16)}</button>`
-}
-function thread(){return locationLink()+originalThread()}
 function notes(){
   const entries=Object.entries(S.words);
-  return header()+(S.done?back('end','К финалу'):'')+heading('Блокнот')+thread()+puzzleLink()+`<div class="notebook"><section>
+  return header()+(S.done?back('end','К финалу'):back('play','Вернуться к истории'))+heading('Блокнот')+inventory()+puzzleLink()+`<div class="notebook"><section>
     <h2>Улики <small>${S.found.length} / ${all}</small></h2>
     ${S.found.map((id,i)=>`<button data-review="${id}" class="entry"><b>${pad(i+1)}</b><span>${esc(evTitle(id))}</span>${icon('right',17)}</button>`).join('')||'<p class="hint-line">Осмотрите комнаты и поговорите с героями. Здесь появятся ваши находки.</p>'}
     </section>
@@ -529,7 +447,7 @@ function notes(){
     ${entries.map(([w,t])=>`<div class="entry word"><b lang="en">${esc(w)}</b><span>${esc(t)}</span></div>`).join('')||'<p class="hint-line">Нажимайте на подчёркнутые слова. Они сохранятся здесь вместе с переводом.</p>'}</section>`}${caseTranscripts()}</div>`;
 }
 function accuse(){
-  return header()+heading('Кто виновен?')+(access()&&!S.inquiry?.closed?locationLink():'')+`<p class="prompt">Выберите подозреваемого и три улики, которые доказывают его вину.</p>
+  return strip(beat())+heading('Кто виновен?')+`<p class="prompt">Выберите подозреваемого и три улики, которые доказывают его вину.</p>
     <div class="verdict"><section class="pick suspects"><h2>Подозреваемые</h2>
     ${D.people.filter(p=>!p.notSuspect).map(p=>`<label><input type="radio" name="s" value="${p.id}" ${selecting===p.id?'checked':''}>${picture('face-'+p.id)}<span><strong>${esc(p.name)}</strong><small>${esc(p.role)}</small></span></label>`).join('')}
     </section><section class="pick"><h2>Доказательства <small id="picked">${proof.length} / ${D.accuse.pick}</small></h2>
@@ -538,7 +456,7 @@ function accuse(){
     <button class="cta" data-judge>Обвинить ${icon('right')}</button></section></div>`;
 }
 app.addEventListener('change',e=>{
-  if(view.name!=='accuse')return;
+  if(view.name!=='play'||beat().kind!=='trial')return;
   if(e.target.name==='s')selecting=e.target.value;
   proof=[...app.querySelectorAll('input[name=e]:checked')].map(e=>e.value);
   $("#picked").textContent=proof.length+' / '+D.accuse.pick;
@@ -557,7 +475,7 @@ function judge(){
   if(selecting!==cfg.who)return fail(cfg.wrong[selecting]||'Перечитайте улики.',true);
   const mismatch=proof.find(id=>!cfg.proof.includes(id));
   if(mismatch)return fail('Проверьте связь с подозреваемым. Улика «'+evTitle(mismatch)+'» не доказывает его вину. Замените её.',true);
-  S.done=true;save();go("end");snd('win');haptic('success');
+  S.solved=true;save();jump(S.cue+1);snd('found');
 }
 function coda(){
  const story=x=>block(x.en,x.ru);
@@ -584,23 +502,19 @@ function end(){
 function render(animate=true) {
   clearTip();
   const {name,arg}=view;
-  const pages={title:cover,places,annex,outlook,place,people,person,notes,accuse,end};
-  const tab={annex:"places",outlook:"places",place:"places",person:"people"}[name]||name;
+  const pages={title:cover,play,notes,end};
   document.body.dataset.view=name;
   app.className=animate?'enter':'';
   const near=!animate&&app.querySelector('.closeup.near');
   app.innerHTML=pages[name](arg);
   if(near)focusShot(app.querySelector('[data-zoom]'));
-  nav.hidden=!S.started||S.done||name==='title'||name==='end';
-  if(!nav.hidden) nav.innerHTML=Object.entries({places:'Места',people:'Люди',notes:'Блокнот',accuse:'Виновный'}).map(([id,t])=>{
-    const ready=S.found.length>=D.accuse.min;
-    return `<button data-go="${id}" ${id===tab?'aria-current="page"':''} ${id==='accuse'&&!ready?'disabled':''}>${icon(id==='accuse'&&!ready?'lock':id,20)}${t}${id==='people'?badge(allFollow()):''}</button>`;
-  }).join('');
+  nav.hidden=true;
   if(lastPlus&&$('#clk')){
     const t=document.createElement("span");t.className='plus';t.textContent='+'+lastPlus+' мин';$('#clk').appendChild(t);
     lastPlus=0;setTimeout(()=>t.remove(),1300);
   }
   bindScene();
+  if(name==="play"&&script[S.cue+1]?.kind==="scene"){const img=new Image();img.src="art/"+script[S.cue+1].art+".webp";}
   animation.sync();tgBack();
 }
 function go(name,arg,entry={}){
@@ -672,10 +586,8 @@ function detail(l,s,added=false,leads=[]){
   showModal(`${art}<div class="info">
     <div class="kicker">${esc(pname(l))}</div><h2 id="dialogueTitle">${esc(lbl(s))}</h2>
     ${block(s.text,s.ru)}
-    ${!S.done&&s.id===(D.clock?'view':'window')?`<button class="choice excursion" data-go="outlook">${icon('eye',17)}${B.lead}${icon('right',16)}</button>`:''}
     ${s.ev?`<div class="evidence">${icon('notes',18)}<div><b>${added?'Добавлено в блокнот':'В блокноте'}</b>${esc(s.ev.t)}</div></div>`:''}
-    ${leadCards(leads)}
-    <button class="cta" ${view.name==='place'&&view.arg===l.id&&!count?'data-go="places"':'data-close'}>${view.name==='notes'?'К блокноту':view.name!=='place'||view.arg!==l.id?'Вернуться':count?'Продолжить осмотр':'Все места'} ${icon('right',18)}</button></div>`,full?'reveal':'');
+    <button class="cta" ${view.name==='play'&&beat().kind==='room'&&ready(beat())?'data-next':'data-close'}>${view.name==='notes'?'К блокноту':ready(beat())?beat().exit:'Продолжить осмотр'} ${icon('right',18)}</button></div>`,full?'reveal':'');
 }
 function reveal(l,s) {
   const before=availableKeys();
@@ -703,9 +615,9 @@ function review(id){
 function backAction(){
   if(modal)return closeModal();
   if(app.querySelector('.examining'))return $('[data-lens]').click();
-  if(view.name==='person')return fromPerson();
-  if(S.done&&view.name==='notes')return go('end');
-  go(({annex:'places',outlook:'places',place:'places',person:'people',people:'places',notes:'places',accuse:'places'})[view.name]||'title');
+  if(view.name==='notes')return go(S.done?'end':'play');
+  if(view.name==='play')return jump(S.cue-1);
+  go('title')
 }
 function tgBack(){
   try{
@@ -746,7 +658,10 @@ document.addEventListener('click',e=>{
   if('zoom' in d)return focusShot(b);
   if("close" in d)return closeModal();
   if('fast' in d)return finishSpeech();
-  if('from' in d)return fromPerson();
+  if('next' in d&&view.name==='play'&&ready(beat())&&!pending)return jump(S.cue+1);
+  if('prev' in d)return jump(S.cue-1);
+  if('latest' in d)return jump(S.furthest);
+  if('aside' in d)return sideLine();
   if(d.w)return showTip(b);
   if('ru' in d){
     if(b.closest('.answer'))finishSpeech();
@@ -757,7 +672,7 @@ document.addEventListener('click',e=>{
   if(d.lang){S.lang=d.lang;save();snd('tap');render(false);return;}
   if('motion' in d){S.paused=!paused();save();updateTools();toast(paused()?'Анимация остановлена':'Анимация включена');return;}
   if('mute' in d){S.mute=!S.mute;save();updateTools();if(!S.mute)snd('tap');return;}
-  if('start' in d){S.started=true;save();snd('open');return go(S.done?'end':'places');}
+  if('start' in d){snd('open');return resumeStory();}
   if('reset' in d)return confirmReset();
   if('confirm' in d){
     const {lang,mute,paused:hold}=S;
@@ -769,11 +684,6 @@ document.addEventListener('click',e=>{
     try{tg.openTelegramLink(BOT);e.preventDefault();}catch{}return;
   }
   if(d.go){snd('tap');return go(d.go);}
-  if(d.place){
-    const l=roomOf(d.place);
-    if(l.needs&&!l.needs.every(has)){toast(l.lockMsg);snd('bad');return;}
-    snd('tap');return go('place',l.id);
-  }
   if(d.spot){
     const [pid,sid]=d.spot.split(':'),l=roomOf(pid),s=l.spots.find(it=>it.id===sid);
     snd('tap');haptic('light');
@@ -783,7 +693,7 @@ document.addEventListener('click',e=>{
     }
     return reveal(l,s);
   }
-  if(d.person){snd('tap');return goPerson(d.person,d.topic);}
+
   if(d.ask)return ask(...d.ask.split(':'));
   if(d.item){const [id,sid]=d.item.split(':'),l=roomOf(id);return detail(l,l.spots.find(s=>s.id===sid));}
   if('puzzles' in d)return puzzleBook();
@@ -1251,6 +1161,24 @@ const animation=(()=>{
     }
   }
   function illustrate(id){
+    if(id==='film0'){
+ if(D.clock){stringLights([[31,35],[114,36],[40,230],[160,162],[27,304],[88,176]]);lamps([[197,14],[683,22]],78,.24);glint(340,413,12,.44)}
+ else{drip(323,253,101,.66);dust(44,23,263,302,35);rain(573,0,81,138,33);lamps([[315,29]],93,.21);glint(666,404,17)}
+}
+if(id==='film1'){
+ if(D.clock){snow(270,11,366,285,94,2.1);lamps([[729,93]],105,.31);glow(544,268,67,ice,.22+.1*sin(t*2))}
+ else{glow(156,186,161,ice,.13+.07*sin(5*t));dust(12,48,167,300,17);glint(346,439,12,.26)}
+}
+if(id==='film2'){
+ if(D.clock){lamps([[37,71],[84,84]],73,.23);steam(311,418,23,63);dust(138,15,243,103,23)}
+ else{rain(535,61,101,63,18);lamps([[433,82],[459,85]],61,.25);steam(271,356,29,77);steam(363,356,31,76)}
+}
+if(id==='film3'){
+ if(D.clock){stringLights([[364,86],[461,140],[421,93],[443,180],[354,53],[362,214]]);glint(405,390,21,.35);snow(559,0,162,94,35,1.7)}
+ else{lamps([[595,219]],184,.33);dust(76,88,198,301,38);glint(350,361,12,.35)}
+}
+
+
     if(id==='vista'){
      if(D.clock){
       snow(0,0,768,512,215,2.7);lamps([[157,157],[663,223],[370,184]],77,.35);steam(335,197,36,64);
@@ -1560,6 +1488,7 @@ function bindScene(){
   const scene=app.querySelector('.visual .scene');
   if(!scene)return;
   const points=$('[data-points]'),toggle=$('[data-lens]'),guide=$('#guidance');
+  points.setAttribute('aria-pressed','true');
   const glass=scene.querySelector('.lens'), base=scene.querySelector('.plate'),life=scene.querySelector('.life');
   const x=glass.getContext('2d');
   glass.width=glass.height=296;

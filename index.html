@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="art/title.webp">
 <link rel="preload" as="font" type="font/woff" crossorigin href="art/cormorant.woff">
 <link rel="stylesheet" href="story.css?v=5dc57e91e6">
-<link rel="stylesheet" href="noir.css?v=ch16">
+<link rel="stylesheet" href="noir.css?v=act17">
 <script async src="https://telegram.org/js/telegram-web-app.js" id="tgbridge"></script>
 </head>
 <body>
@@ -30,8 +30,8 @@
     "limit": 60
   },
   "intro": {
-    "en": "At eleven, Holly Winter calls from the lobby. “I need you downstairs. Bring the key to the garden.” The box that holds the hotel’s Golden Star is empty. Outside, a fresh line of {footprints|следы} leads into the snow. You have until midnight.",
-    "ru": "В одиннадцать звонит Холли Уинтер. «Спуститесь в холл. И захватите ключ от сада». Шкатулка, в которой хранилась Золотая звезда отеля, пуста. За окном по свежему снегу тянется цепочка следов. До полуночи час."
+    "en": "New Year’s Eve. You’re the last guest to check in at the Frostwood Hotel. As you sign the book, the owner calls you over to the tree.",
+    "ru": "Канун Нового года. Вы последний гость, приехавший во «Фроствуд». Пока вы расписываетесь в журнале, хозяйка подзывает вас к ёлке."
   },
   "places": [
     {
@@ -449,11 +449,11 @@
           "qRu": "Вам писала дочь Блэка?",
           "a": "Yes. “Dad can’t pay you.” I read it after I left the shed. I almost went back for the star. Then I saw your light.",
           "ru": "Да. «Папе нечем с вами расплатиться». Прочёл, когда вышел из сарая. Чуть было не вернулся за звездой. И тут увидел ваш фонарь.",
+          "short": true,
           "after": [
-            "ivy7",
-            "oscar4"
-          ],
-          "short": true
+            "oscar4",
+            "oscarX"
+          ]
         },
         {
           "k": "X",
@@ -694,8 +694,8 @@
           "k": "6",
           "q": "Did you write “Platform 2”?",
           "qRu": "«Платформа 2» — это вы написали?",
-          "a": "In blue? Never. It gets all over my cuffs. Yesterday I left the page downstairs while I went to get a stamp. Nick brought it back.",
-          "ru": "Синими чернилами? Увольте. Вечно потом манжеты отстирываю. Вчера оставила лист внизу, пока ходила за маркой. Ник мне его вернул.",
+          "a": "In blue? Never. It gets all over my cuffs. Yesterday I left the page downstairs. Nick brought it back with my cocoa.",
+          "ru": "Синими? Увольте. Вечно потом манжеты отстирываю. Вчера я оставила лист внизу. Ник вернул его вместе с какао.",
           "after": [
             "ivy1"
           ],
@@ -778,8 +778,8 @@
           "k": "3",
           "q": "The lid says “Open only at midnight”. Who opened it early?",
           "qRu": "На крышке написано «Открывать только в полночь». Кто открыл шкатулку раньше?",
-          "a": "I did. My grandson Ben asked to see it before bed. The box felt too light. I sent him upstairs for his glasses. He doesn’t even wear glasses.",
-          "ru": "Я. Мой внук Бен хотел взглянуть на неё перед сном. Беру шкатулку, а она совсем лёгкая. Послала его наверх за очками. Он ведь даже очков не носит.",
+          "a": "I did. The box felt light when I picked it up. I thought the star might be loose. I wish I hadn’t opened it in front of Ben.",
+          "ru": "Я. Подняла шкатулку, а она лёгкая. Думала, звезда соскочила с крепления. Зря я открыла её при Бене.",
           "items": [
             "box"
           ]
@@ -884,8 +884,8 @@
     }
   },
   "epilogue": {
-    "en": "Oscar tells his aunt how he hid the star in his scarf. He wanted to sell it to pay his debt. “Tomorrow we’ll call the bank together,” she says. “Tonight, give me the keys.”",
-    "ru": "Оскар рассказывает тёте, как завернул звезду в шарф. Он хотел продать её, чтобы расплатиться с долгом. «Завтра вместе позвоним в банк. А сегодня отдай мне ключи»."
+    "en": "Holly takes the keys from her nephew. “Tomorrow we’ll call the bank. Tonight, you can explain to Ben why his ladder is still in the hall.”",
+    "ru": "Холли забирает у племянника ключи. «Завтра позвоним в банк. А сейчас объясни Бену, почему его лесенка до сих пор посреди холла»."
   },
   "ctaText": "Ещё дела и уроки",
   "kickerRu": "Канун Нового года · Дело 31/12",
@@ -997,7 +997,7 @@
         ],
         [
           "The second passenger’s {discount card|скидочная карта} is inside the luggage tag. Snow has blurred the name. The last three letters are TER.",
-          "Под багажной биркой спрятана скидочная карта второго пассажира. Снег размыл имя. Уцелели только три последние буквы фамилии — TER."
+          "На скидочной карте под биркой уцелели лишь три последние буквы фамилии — TER (ТЕР)."
         ]
       ]
     ],
@@ -1096,9 +1096,321 @@
         65
       ]
     ]
-  }
+  },
+  "script": [
+    {
+      "kind": "scene",
+      "art": "film0",
+      "title": "Фроствуд · 31 декабря, 23:00",
+      "text": [
+        "“Ben, {fetch|принеси} my glasses, will you?” The boy runs upstairs. Holly turns the empty box towards you. “They’re in my pocket. We’ve got about thirty seconds.”",
+        "«Бен, сбегай за моими очками, а?» Мальчик взбегает по лестнице. Холли поворачивает к вам пустую шкатулку. «Очки у меня в кармане. У нас секунд тридцать»."
+      ],
+      "exit": "Спросить, что пропало"
+    },
+    {
+      "kind": "talk",
+      "art": "holly",
+      "title": "До полуночи час",
+      "text": [
+        "“Our gold star. I put it in this box myself this morning.” Holly {glances|бросает взгляд} at the stairs. “He’s been practising that song since October.”",
+        "«Наша золотая звезда. Утром сама сюда положила». Холли оглядывается на лестницу. «Он ведь с октября эту песню репетирует»."
+      ],
+      "goals": [
+        "1",
+        "2"
+      ],
+      "opt": [],
+      "exit": "Пока Бен наверху, осмотреть холл"
+    },
+    {
+      "kind": "room",
+      "art": "lobby",
+      "items": [
+        "box",
+        "flour",
+        "view"
+      ],
+      "title": "Два следа",
+      "text": [
+        "Something white lies under the presents. Outside the window, a line of footprints crosses the snow.",
+        "Под подарками что-то белеет. А за окном по снегу тянется цепочка следов."
+      ],
+      "exit": "Пройти по мучным следам",
+      "aside": [
+        "“Look under the presents. Did someone spill sugar?”",
+        "«Посмотрите под подарками. Кто-то просыпал сахар?»"
+      ],
+      "after": [
+        "Ben is back. Holly sends him to practise with {the choir|хор}. You follow the flour past the stairs.",
+        "Бен уже вернулся. Холли отправляет его на репетицию с хором. За лестницей на полу опять белеет мука."
+      ]
+    },
+    {
+      "kind": "room",
+      "art": "kitchen",
+      "items": [
+        "cookies",
+        "oven"
+      ],
+      "title": "Запах корицы",
+      "text": [
+        "A {tray|поднос} hits the counter. Nick blows on a burnt finger and nudges the oven door shut with his knee.",
+        "Противень звякает о стол. Ник дует на обожжённый палец и коленом захлопывает духовку."
+      ],
+      "exit": "Расспросить Ника",
+      "aside": [
+        "“Don’t touch the {tray|поднос}. Check the timer if you don’t believe me.”",
+        "«Противень горячий. Не верите — взгляните на таймер»."
+      ],
+      "after": [
+        "The timer and the note tell you what Nick baked. But what could he see from the window?",
+        "Таймер и записка объясняют, что пёк Ник. А что ему было видно из окна?"
+      ]
+    },
+    {
+      "kind": "talk",
+      "art": "nick",
+      "title": "Кухонное окно",
+      "text": [
+        "“I know, I know. The {flour|мука}. I was going to sweep it up.” He looks past you at the garden.",
+        "«Знаю, знаю. Мука. Я как раз собирался подмести». Он смотрит мимо вас, в сад."
+      ],
+      "goals": [
+        "1",
+        "2"
+      ],
+      "opt": [
+        "3",
+        "4"
+      ],
+      "exit": "Взглянуть на сад глазами Ника"
+    },
+    {
+      "kind": "scene",
+      "art": "film1",
+      "title": "Со слов Ника · 22:58",
+      "text": [
+        "“The kitchen light was off for a second. That’s why I saw the {torch|фонарик}. Look, just past the tree.” A dark figure crosses the path.",
+        "«На кухне на секунду погас свет. Потому я и заметил фонарик. Вон там, за ёлкой». Тёмная фигура пересекает дорожку."
+      ],
+      "exit": "Узнать, чей это фонарик"
+    },
+    {
+      "kind": "talk",
+      "art": "holly",
+      "title": "У камина",
+      "text": [
+        "“A {torch|фонарик}? We used to keep one in every room. These days there’s only one that works.”",
+        "«Фонарик? Раньше в каждом номере был. Теперь только один и работает»."
+      ],
+      "goals": [
+        "4"
+      ],
+      "opt": [
+        "3"
+      ],
+      "exit": "Проверить кабинет управляющего"
+    },
+    {
+      "kind": "room",
+      "art": "office",
+      "items": [
+        "boots",
+        "papers",
+        "phone"
+      ],
+      "title": "Талая вода",
+      "text": [
+        "The carpet is {wet|мокрый}. A phone vibrates against a pile of letters. Oscar steps between you and the desk.",
+        "Ковёр мокрый. На стопке писем вибрирует телефон. Оскар встаёт между вами и столом."
+      ],
+      "exit": "Попросить Оскара объясниться",
+      "aside": [
+        "“Careful. The carpet by the door is {wet|мокрый}.”",
+        "«Осторожно, у двери мокрый ковёр»."
+      ]
+    },
+    {
+      "kind": "talk",
+      "art": "oscar",
+      "title": "Сообщение без подписи",
+      "text": [
+        "“If this is about the star, ask the lady in the library. She wrote a whole chapter about it.”",
+        "«Если вы насчёт звезды, спросите даму в библиотеке. Она целую главу об этом написала»."
+      ],
+      "goals": [
+        "1",
+        "2",
+        "3",
+        "6|7"
+      ],
+      "opt": [
+        "8"
+      ],
+      "exit": "Проверить рукопись"
+    },
+    {
+      "kind": "room",
+      "art": "library",
+      "items": [
+        "notes",
+        "cocoa"
+      ],
+      "title": "Седьмая глава",
+      "text": [
+        "The typewriter is still warm. One line on the page is in blue {ink|чернила}. The rest is black.",
+        "От машинки ещё идёт тепло. На странице одна строчка написана синим. Остальные чёрные."
+      ],
+      "exit": "Показать строчку Айви",
+      "aside": [
+        "“Page seven. Please don’t fold it.”",
+        "«Седьмая страница. Только не загибайте уголок»."
+      ]
+    },
+    {
+      "kind": "talk",
+      "art": "ivy",
+      "title": "Почерк",
+      "text": [
+        "“A reader at this hour? I hope you’ve come to complain about the ending. I hate it myself.”",
+        "«Читатель в такой час? Надеюсь, вы пришли ругать концовку. Я её и сама терпеть не могу»."
+      ],
+      "goals": [
+        "1",
+        "4",
+        "6"
+      ],
+      "opt": [
+        "2",
+        "3",
+        "5"
+      ],
+      "exit": "Вспомнить, как лист вернулся к Айви"
+    },
+    {
+      "kind": "scene",
+      "art": "film2",
+      "title": "Накануне · Библиотека",
+      "text": [
+        "“Nick brought it back with my cocoa. He held it by the very corner. The {ink|чернила} was still wet.”",
+        "«Ник принёс его вместе с какао. За самый уголок держал. Чернила ещё не высохли»."
+      ],
+      "exit": "Догнать Ника в коридоре"
+    },
+    {
+      "kind": "talk",
+      "art": "nick",
+      "title": "Край шарфа",
+      "text": [
+        "“Wait. I remembered something else. When the door caught on his coat, he turned round.”",
+        "«Погодите. Я ещё кое-что вспомнил. Когда его одежду прищемило дверью, он обернулся»."
+      ],
+      "goals": [
+        "6",
+        "5"
+      ],
+      "opt": [],
+      "exit": "Проверить журнал на стойке"
+    },
+    {
+      "kind": "talk",
+      "art": "holly",
+      "title": "Заказ на двоих",
+      "text": [
+        "Holly runs her finger down the taxi book. “Strange. He told me he was travelling alone.”",
+        "Холли ведёт пальцем по журналу вызовов такси. «Странно. Он говорил, что путешествует один»."
+      ],
+      "goals": [
+        "7"
+      ],
+      "opt": [
+        "5"
+      ],
+      "exit": "Ответить на звонок с вокзала"
+    },
+    {
+      "kind": "scene",
+      "art": "vista",
+      "title": "В это же время · Северная долина",
+      "text": [
+        "Down in {the valley|долина}, the last train is waiting. The woman on the phone speaks in a rush. “It’s Mira at the station. Please don’t put me through to my father. I need Oscar.”",
+        "В долине ждёт отправления последний поезд. Женщина в трубке торопится. «Это Мира с вокзала. Только не соединяйте с отцом. Мне нужен Оскар»."
+      ],
+      "exit": "Продолжить за Миру"
+    },
+    {
+      "kind": "annex",
+      "exit": "Передать трубку Оскару"
+    },
+    {
+      "kind": "talk",
+      "art": "oscar",
+      "title": "Обратный билет",
+      "text": [
+        "When Oscar hears Mira’s voice, he sits down on the stairs. He keeps turning a ticket over in his hands.",
+        "Услышав голос Миры, Оскар садится на ступеньку. Он без конца переворачивает в руках билет."
+      ],
+      "goals": [
+        "X"
+      ],
+      "opt": [
+        "5"
+      ],
+      "exit": "Взять фонарь и выйти в сад",
+      "alt": {
+        "key": "oscar6",
+        "text": [
+          "“You said I didn’t have to do this alone.” Oscar passes you the phone. “Will you stay while I tell her?”",
+          "«Вы сказали, что мне не обязательно со всем справляться одному». Оскар протягивает вам телефон. «Побудете тут, пока я с ней говорю?»"
+        ]
+      }
+    },
+    {
+      "kind": "room",
+      "art": "shed",
+      "items": [
+        "scarf"
+      ],
+      "title": "По ту сторону сада",
+      "text": [
+        "The latch gives way. Your light catches a strand of red wool beneath a broken sled.",
+        "Щеколда поддаётся. Луч фонаря выхватывает из-под сломанных санок красную шерстяную нить."
+      ],
+      "exit": "Вернуться в холл с уликами"
+    },
+    {
+      "kind": "trial"
+    },
+    {
+      "kind": "talk",
+      "art": "oscar",
+      "title": "У лестницы",
+      "text": [
+        "The guests start singing in the dining room. Oscar lowers his voice. “Can we do this before she comes back?”",
+        "Из столовой доносится пение гостей. Оскар понижает голос. «Можно сейчас, пока она не вернулась?»"
+      ],
+      "goals": [
+        "4"
+      ],
+      "opt": [
+        "9"
+      ],
+      "exit": "Позвать Холли"
+    },
+    {
+      "kind": "scene",
+      "art": "film3",
+      "title": "У ёлки",
+      "text": [
+        "Oscar {holds out|протягивает} the star. Holly takes his arm first. Upstairs, the singing has stopped.",
+        "Оскар протягивает звезду. Холли сначала берёт его под руку. Наверху стихает пение."
+      ],
+      "exit": "Повесить звезду на ёлку"
+    }
+  ]
 }
 </script>
-<script src="game.js?v=ch16"></script>
+<script src="game.js?v=act17"></script>
 </body>
 </html>
