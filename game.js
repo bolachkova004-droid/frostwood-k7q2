@@ -480,7 +480,7 @@ function judge(){
 function coda(){
  const story=x=>block(x.en,x.ru);
  const extra=D.trail.every(talked);
- const timing=!D.clock?'':late()?block('The clock has already struck twelve. The guests are still in the lobby. Ben is asleep upstairs.','Полночь уже пробила. Гости всё ещё в холле. Бен спит наверху.'):block('It’s '+clockStr()+'. The star is back in Holly’s hands. Upstairs, Ben has fallen asleep.','На часах '+clockStr()+'. Звезда снова в руках Холли. Наверху уснул Бен.');
+ const timing=!D.clock?'':late()?block('The last bell has rung. Ben is sitting on the bottom step. “I told them to wait. I saved you a place.”','Часы уже пробили двенадцать. Бен сидит на нижней ступеньке. «Я всем сказал, что надо вас дождаться. Вон там ваше место».'):block('It’s '+clockStr()+'. Ben keeps one eye on the clock. When midnight comes, he’s already on the top step.','На часах '+clockStr()+'. Бен не сводит глаз с часов. К первому удару он уже на верхней ступеньке.');
  return timing+story(D.epilogue)+(S.inquiry?.closed?paragraph(B.payoff):story(extra?D.extra:D.normal))+
  (D.outcomes[S.decision]?story(D.outcomes[S.decision])+(talked(B.follow+'X')?paragraph(B.bonus[S.decision]):''):
  `<div class="choices"><div class="kicker">Последний выбор</div>${D.choice.map((x,i)=>`<button class="choice" data-decision="${i}"><span>${esc(RU()?x.ru:x.en)}</span>${icon('right',16)}</button>`).join('')}</div>`);
@@ -593,7 +593,7 @@ function reveal(l,s) {
   const before=availableKeys();
   const added=s.ev&&!has(s.ev.id);
   if(!S.opened.includes(s.id)){
-    S.opened.push(s.id);tick(D.clock?.spot);
+    S.opened.push(s.id);tick((D.clock?.spot||0)+(s.id==='scarf'?6:0));
     if(added)S.found.push(s.ev.id);
     save();render(false);
     lastFocus=app.querySelector('.choice[data-spot="'+l.id+':'+s.id+'"]');
@@ -901,7 +901,7 @@ const hard={
  ['Рассмотрите луну и звезду как один блок. Мысленно оставьте одно свободное место между ключом и снежинкой.','Ключ не может быть первым. Если он второй, проверьте, где останется место для луны, звезды и ёлки.','Луна на втором месте. Ключ стоит четвёртым. Теперь найдите ёлку по расстоянию до луны.']],
  view:['Следы за окном','Walk on all 25 squares once, from H to S. Visit A, B, C, D, E in that order. Move up, down, left or right.','Пройдите от отеля H до сарая S через все 25 клеток ровно по разу. Буквы A, B, C, D, E посетите строго по порядку. Ходите по сторонам клеток.',[20],
  ['Зарезервируйте верхний ряд для финиша. В правый нижний угол придётся попасть сразу после B.','Из H два шага вправо, два вверх, один вправо. От A спускайтесь к B.','После B поверните вправо, сделайте три шага вверх, три влево. Теперь можно спуститься к C и D.']],
- oven:['Две партии','The kitchen clock is 8 minutes fast. It showed 23:38 when the second tray came out. There was a 10-minute break between trays. Both trays took the same time. Total baking time without the break was 40 minutes. When did the first tray go in? Use real time.','Часы кухни спешат на 8 минут. Они показывали 23:38, когда вынули второй противень. Между партиями перерыв 10 минут. На две равные партии без перерыва ушло 40 минут выпечки. Введите настоящее время начала первой партии.',[],
+ oven:['Две партии','The kitchen clock is 8 minutes fast. Nick plans to take the second tray out when it shows 23:38. There was a 10-minute break between trays. Both trays took the same time. Total baking time without the break was 40 minutes. When did the first tray go in? Use real time.','Часы на кухне спешат на 8 минут. Второй противень Ник собирается вынуть в 23:38 по этим часам. Между партиями перерыв 10 минут. На две равные партии без перерыва ушло 40 минут выпечки. Введите настоящее время начала первой партии.',[],
  ['Кухонные часы показывают более позднее время. Сначала найдите реальное время конца работы.','Второй противень вынули в 23:30. Сколько времени заняли обе партии вместе с перерывом?','От 23:30 отсчитайте назад 20 минут, потом перерыв и ещё одну партию.']],
  phone:['Памятка владельца','Four different digits A B C D. A is two more than B. B and C add up to five. D is A plus C. All four add up to seventeen.','Четыре разные цифры A B C D. Число A на два больше B. В сумме B и C дают пять. D равно A плюс C. Все четыре в сумме дают семнадцать.',[],
  ['Найдите D, заменив A выражением через B.','D = B + 2 + C. Поскольку B + C = 5, последняя цифра равна 7.','Из 17 вычтите 7 и сумму B с C. Это первая цифра. Вторая на два меньше.']],
